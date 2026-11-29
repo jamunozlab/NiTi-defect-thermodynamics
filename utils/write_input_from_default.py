@@ -48,6 +48,7 @@ def generate_input_lines(param_dict):
     ntimesteps = param_dict["ntimesteps"]
     tdamp = param_dict["tdamp"]
     logstep = param_dict["logstep"]
+    random_seed = param_dict["random_seed"]
 
     input_text = f"""units         metal
 dimension     3
@@ -79,7 +80,7 @@ dump_modify 4a pbc yes sort id
 reset_timestep 0
 
 # Set temperature
-velocity all create {temperature} 12345 mom yes rot no
+velocity all create {temperature} {random_seed} mom yes rot no
 
 reset_timestep 0
 

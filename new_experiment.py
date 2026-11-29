@@ -41,35 +41,42 @@ if __name__ == "__main__":
 
     #### SCRIPT SHOULD BE BELOW ####
 
-
-    # Ni vacancy-count sweep in initially equiatomic B2 NiTi.
-    # One simulation for each vacancy count: 0, 1, ..., 8.
+    # Ti_Ni antisite-count sweep starting from equiatomic B2 NiTi.
+    # One simulation for each antisite count: 0, 1, ..., 8.
 
     system_size = 20
     temperature = 300
     lattice_parameter = 3.00
+    random_seed = 12345
 
+    total_atoms = 2 * system_size**3
     n_Ni_sites = system_size**3
+    n_Ti_sites = system_size**3
 
     experiment_description = (
-        "NiTi LAMMPS Ni-sublattice vacancy-count sweep\n"
-        "Initial composition: equiatomic B2 NiTi (50% Ni, 50% Ti)\n"
+        "NiTi LAMMPS Ti_Ni antisite-count sweep\n"
+        "Reference composition: Ni50Ti50 (equiatomic)\n"
         f"Temperature: {temperature} K\n"
         f"Lattice parameter: {lattice_parameter:.2f} Angstrom\n"
         f"System size: {system_size} x {system_size} x {system_size}\n"
-        "Vacancy species: Ni (atom type 1)\n"
-        "Vacancy counts: 0 through 8 inclusive\n"
-        "No composition adjustment or antisite disorder\n"
+        "Defect species: Ti_Ni antisites\n"
+        "Composition adjustment: Ni atoms converted into Ti atoms\n"
+        "Antisite counts: 0 through 8 inclusive\n"
+        f"Initial Ni population: {n_Ni_sites}\n"
+        f"Initial Ti population: {n_Ti_sites}\n"
+        "No Ni_Ti antisites\n"
+        "No vacancies\n"
+        f"Random seed: {random_seed}\n"
         "MPI processes per simulation: 4\n"
     )
 
-    for n_vacancies in range(9):
+    for n_antisites in range(9):
 
-        if n_vacancies == 0:
-            vacancy_percentage = 0.0
+        if n_antisites == 0:
+            reduction_percentage = 0.0
         else:
-            vacancy_percentage = (
-                100.0 * (n_vacancies + 0.5) / n_Ni_sites
+            reduction_percentage = (
+                (n_antisites + 0.5) / total_atoms
             )
 
         sim_params_dict = {
@@ -77,11 +84,11 @@ if __name__ == "__main__":
             "lattice_parameter": lattice_parameter,
             "system_size": system_size,
             "atom_type_to_reduce": 1,
-            "reduction_percentage": 0.0,
+            "reduction_percentage": reduction_percentage,
             "defect_percentage": 0.0,
             "atom_type_to_remove": 1,
-            "vacancy_percentage": vacancy_percentage,
-            "random_seed": 12345,
+            "vacancy_percentage": 0.0,
+            "random_seed": random_seed,
         }
 
         sbatch_options_dict = {
@@ -89,8 +96,11 @@ if __name__ == "__main__":
         }
 
         print(
-            f"Creating simulation with {n_vacancies} Ni vacancies "
-            f"({vacancy_percentage:.6f}% of Ni sites)"
+            f"Creating simulation with {n_antisites} Ti_Ni antisites "
+            f"(Ni atoms: {n_Ni_sites - n_antisites}, "
+            f"Ti atoms: {n_Ti_sites + n_antisites}, "
+            f"Ni concentration: "
+            f"{100.0 * (n_Ni_sites - n_antisites) / total_atoms:.6f}%)"
         )
 
         simulation_id = new_simulation_from_default(
@@ -110,8 +120,8 @@ if __name__ == "__main__":
         "experiment", experiments_path
     )
 
-
     #### SCRIPT SHOULD BE ABOVE ####
+
 
     lines = experiment_description + str('\n')
     for simulation_id in simulation_ids:
