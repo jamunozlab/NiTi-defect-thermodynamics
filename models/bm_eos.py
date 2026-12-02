@@ -29,6 +29,8 @@ class LammpsExperiment:
         self.df = self._load_data()
         self.bm_data = None
         self.bm_fit = None
+        self.pressure_data = None
+        self.pressure_fit = None
 
     def _load_data(self):
         experiment_file = self.repo_root / "experiments" / self.experiment_name
@@ -207,4 +209,277 @@ class LammpsExperiment:
         ax.legend()
         ax.grid(alpha=0.25)
         plt.tight_layout()
+        return ax
+
+    @staticmethod
+    def _birch_murnaghan_pressure(V, V0, B0, B0_prime):
+        """Third-order Birch-Murnaghan pressure EOS.
+
+        V, V0 : Angstrom^3/atom
+        B0    : GPa
+        P     : GPa
+        """
+        eta = (V0 / np.asarray(V, dtype=float)) ** (2.0 / 3.0)
+
+        return (
+            1.5 * B0
+            * (eta**3.5 - eta**2.5)
+            * (1.0 + 0.75 * (B0_prime - 4.0) * (eta - 1.0))
+        )
+
+    def fit_pressure_eos(self, discard_fraction=0.5):
+        """Fit mean NVT pressures to a third-order BM EOS.
+
+        Returns the zero-pressure equilibrium lattice parameter,
+        isothermal bulk modulus, and pressure derivative.
+
+        LAMMPS pressure in metal units is converted from bar to GPa.
+        """
+
+        if not 0 <= discard_fraction < 1:
+            raise ValueError("discard_fraction must be in [0, 1)")
+
+        rows = []
+
+        for sim_id, group in self.df.groupby(
+            "simulation_id", sort=False
+        ):
+            path = (
+                self.repo_root
+                / "simulations"
+                / sim_id
+                / "atoms_positions.data"
+            )
+
+            if not path.is_file():
+                raise FileNotFoundError(path)
+
+            natoms = None
+            box = {}
+
+            with path.open() as f:
+                for line in f:
+                    parts = line.split()
+
+                    if len(parts) >= 2 and parts[1] == "atoms":
+                        natoms = int(parts[0])
+
+                    if (
+                        len(parts) >= 4
+                        and parts[2] in ("xlo", "ylo", "zlo")
+                    ):
+                        box[parts[2][0]] = (
+                            float(parts[1]) - float(parts[0])
+                        )
+
+                    if natoms is not None and len(box) == 3:
+                        break
+
+            if natoms is None or len(box) != 3:
+                raise ValueError(
+                    f"Cannot read atom count/box from {path}"
+                )
+
+            if not np.allclose(
+                list(box.values()), list(box.values())[0]
+            ):
+                raise ValueError(
+                    f"Noncubic simulation box: {sim_id}"
+                )
+
+            # Pristine B2: two atoms per cubic unit cell.
+            ncell = round((natoms / 2.0) ** (1.0 / 3.0))
+
+            if 2 * ncell**3 != natoms:
+                raise ValueError(
+                    f"Expected pristine B2 atom count: {sim_id}"
+                )
+
+            a = box["x"] / ncell
+
+            # Volume per atom.
+            V = a**3 / 2.0
+
+            # Discard equilibration.
+            group = group.sort_values("Step")
+            first = int(np.floor(len(group) * discard_fraction))
+            late = group.iloc[first:]
+
+            # Convert pressure from bar to GPa.
+            P = late["Press"].mean() * 1.0e-4
+            P_std = late["Press"].std(ddof=1) * 1.0e-4
+
+            rows.append({
+                "simulation_id": sim_id,
+                "a": a,
+                "V": V,
+                "P": P,
+                "P_std": P_std,
+                "T": late["Temp"].mean(),
+                "n_samples": len(late),
+            })
+
+        points = (
+            pd.DataFrame(rows)
+            .sort_values("V")
+            .reset_index(drop=True)
+        )
+
+        if points["V"].nunique() < 4:
+            raise ValueError(
+                "At least four distinct volumes are required"
+            )
+
+        V = points["V"].to_numpy()
+        P = points["P"].to_numpy()
+
+        # Initial estimate of equilibrium volume:
+        # volume with pressure closest to zero.
+        i0 = np.argmin(np.abs(P))
+        V0_guess = V[i0]
+
+        # Initial estimate of bulk modulus from pressure slope.
+        slope, intercept = np.polyfit(V, P, 1)
+        B0_guess = max(-V0_guess * slope, 1.0)
+
+        p0 = [V0_guess, B0_guess, 4.0]
+
+        bounds = (
+            [V.min() * 0.8, 1.0e-8, 0.0],
+            [V.max() * 1.2, np.inf, 12.0],
+        )
+
+        popt, pcov = curve_fit(
+            self._birch_murnaghan_pressure,
+            V,
+            P,
+            p0=p0,
+            bounds=bounds,
+            maxfev=30000,
+        )
+
+        V0, B0, B0_prime = popt
+        V0_std, B0_std, B0_prime_std = np.sqrt(
+            np.diag(pcov)
+        )
+
+        a0 = (2.0 * V0) ** (1.0 / 3.0)
+        a0_std = a0 * V0_std / (3.0 * V0)
+
+        P_fit = self._birch_murnaghan_pressure(V, *popt)
+        residuals = P - P_fit
+
+        self.pressure_data = points
+
+        self.pressure_fit = {
+            "V0_A3_per_atom": V0,
+            "V0_std_A3_per_atom": V0_std,
+            "a0_A": a0,
+            "a0_std_A": a0_std,
+            "B0_GPa": B0,
+            "B0_std_GPa": B0_std,
+            "B0_prime": B0_prime,
+            "B0_prime_std": B0_prime_std,
+            "RMSE_GPa": np.sqrt(np.mean(residuals**2)),
+            "parameters": popt,
+            "covariance": pcov,
+            "discard_fraction": discard_fraction,
+        }
+
+        if not P.min() <= 0.0 <= P.max():
+            print(
+                "WARNING: The sampled pressures do not bracket "
+                "zero pressure."
+            )
+
+        print(
+            f"Equilibrium lattice parameter: "
+            f"{a0:.5f} +/- {a0_std:.5f} Å"
+        )
+
+        print(
+            f"Isothermal bulk modulus: "
+            f"{B0:.3f} +/- {B0_std:.3f} GPa"
+        )
+
+        print(
+            f"B0' = {B0_prime:.3f} "
+            f"+/- {B0_prime_std:.3f}"
+        )
+
+        print(
+            f"Pressure RMSE: "
+            f"{self.pressure_fit['RMSE_GPa']:.4f} GPa"
+        )
+
+        return self.pressure_fit
+
+    def plot_pressure_eos(self, ax=None, show_std=False):
+        """Plot mean MD pressures and fitted pressure EOS."""
+
+        if getattr(self, "pressure_fit", None) is None:
+            raise ValueError("Call fit_pressure_eos() first")
+
+        if ax is None:
+            _, ax = plt.subplots(figsize=(8, 5))
+
+        points = self.pressure_data
+
+        V = points["V"].to_numpy()
+        P = points["P"].to_numpy()
+
+        dense = np.linspace(V.min(), V.max(), 500)
+
+        if show_std:
+            ax.errorbar(
+                V,
+                P,
+                yerr=points["P_std"],
+                fmt="o",
+                capsize=3,
+                label="NVT mean pressure",
+                zorder=3,
+            )
+        else:
+            ax.scatter(
+                V,
+                P,
+                s=30,
+                label="NVT mean pressure",
+                zorder=3,
+            )
+
+        ax.plot(
+            dense,
+            self._birch_murnaghan_pressure(
+                dense, *self.pressure_fit["parameters"]
+            ),
+            label="3rd-order Birch-Murnaghan",
+        )
+
+        ax.axhline(
+            0.0,
+            color="gray",
+            linestyle="--",
+            alpha=0.6,
+        )
+
+        ax.axvline(
+            self.pressure_fit["V0_A3_per_atom"],
+            color="gray",
+            linestyle="--",
+            alpha=0.6,
+        )
+
+        ax.set_xlabel(r"Volume per atom ($\mathrm{\AA}^3$)")
+        ax.set_ylabel("Pressure (GPa)")
+        ax.set_title(
+            f"{self.experiment_name}: Pressure EOS"
+        )
+
+        ax.legend()
+        ax.grid(alpha=0.25)
+
+        plt.tight_layout()
+
         return ax

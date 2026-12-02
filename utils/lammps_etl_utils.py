@@ -11,7 +11,7 @@ def get_thermo_scalars_from_lammps_log_file(scalar, simulation_path, output_file
     Reads the thermo table associated with the last ``run`` command, excluding
     preceding minimization tables. Supported scalars: Step, Temp, TotEng, Press.
     """
-    columns = ('Step', 'Temp', 'TotEng', 'Press')
+    columns = ('Step', 'Temp', 'E_pair', 'E_mol', 'TotEng', 'Press')
     if scalar not in columns:
         raise ValueError(f"scalar must be one of {columns}; got {scalar!r}")
 
@@ -65,20 +65,51 @@ def get_thermo_scalars_from_lammps_log_file(scalar, simulation_path, output_file
     return result.astype(np.int64) if scalar == 'Step' else result
 
 
-def etl(simulation_path, input_filename='inputc', output_filename='log.lammps', verbose=False):
-    """Save the last LAMMPS run's Step, Temp, TotEng, Press as thermo.npz.
 
-    input_filename is retained for compatibility with the AMReX ETL signature.
+def etl(
+    simulation_path,
+    input_filename='inputc',
+    output_filename='log.lammps',
+    verbose=False,
+):
     """
-    scalars = ('Step', 'Temp', 'TotEng', 'Press')
+    Extract thermodynamic quantities from the final
+    LAMMPS production run and save them to thermo.npz.
+    """
+
+    scalars = (
+        'Step',
+        'Temp',
+        'E_pair',
+        'E_mol',
+        'TotEng',
+        'Press',
+    )
+
     data = {
         name: get_thermo_scalars_from_lammps_log_file(
-            name, simulation_path, output_filename=output_filename
+            name,
+            simulation_path,
+            output_filename=output_filename,
         )
         for name in scalars
     }
+
+    # Potential energy
+    data['PotEng'] = data['E_pair'] + data['E_mol']
+
+    # Kinetic energy
+    data['KinEng'] = data['TotEng'] - data['PotEng']
+
     output_path = Path(simulation_path) / 'thermo.npz'
+
     np.savez_compressed(output_path, **data)
+
     if verbose:
-        print(f"Saved {len(data['Step'])} thermo records to {output_path}")
+        print(
+            f"Saved {len(data['Step'])} thermo records "
+            f"to {output_path}"
+        )
+
     return output_path
+
