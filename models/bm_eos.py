@@ -483,3 +483,189 @@ class LammpsExperiment:
         plt.tight_layout()
 
         return ax
+
+    @staticmethod
+    def mjs_debye_temperature(
+        a0_A,
+        B0_GPa,
+        ni_fraction,
+        p=0.617,
+    ):
+        """Calculate the MJS Debye temperature in Kelvin.
+
+        Parameters
+        ----------
+        a0_A : float
+            Equilibrium lattice parameter in Angstrom.
+        B0_GPa : float
+            Bulk modulus in GPa.
+        ni_fraction : float
+            Atomic fraction of Ni, between 0 and 1.
+        p : float
+            MJS empirical prefactor.
+        """
+
+        from scipy.constants import hbar, Boltzmann
+        from scipy.constants import atomic_mass
+
+        if not 0 <= ni_fraction <= 1:
+            raise ValueError("Invalid Ni atomic fraction")
+
+        if not np.all(np.isfinite([a0_A, B0_GPa, p])):
+            raise ValueError("Nonfinite MJS parameters")
+
+        if a0_A <= 0 or B0_GPa <= 0 or p <= 0:
+            raise ValueError("MJS parameters must be positive")
+
+        # Atomic masses in kg.
+        m_Ni = 58.6934 * atomic_mass
+        m_Ti = 47.867 * atomic_mass
+
+        # Composition-weighted atomic mass.
+        m_avg = (
+            ni_fraction * m_Ni
+            + (1.0 - ni_fraction) * m_Ti
+        )
+
+        # Convert EOS parameters to SI units.
+        a0 = a0_A * 1.0e-10
+        B0 = B0_GPa * 1.0e9
+
+        # Wigner-Seitz radius in meters.
+        r0 = a0 * (3.0 / (8.0 * np.pi))**(1.0 / 3.0)
+
+        # Moruzzi-Janak-Schwarz Debye temperature.
+        theta = (
+            hbar * p / Boltzmann
+            * (6.0 * np.pi**2)**(1.0 / 3.0)
+            * (4.0 * np.pi / 3.0)**(1.0 / 6.0)
+            * np.sqrt(B0 * r0 / m_avg)
+        )
+
+        return float(theta)
+
+    @staticmethod
+    def debye_function(x):
+        """Evaluate the third-order Debye function D_3(x)."""
+
+        from scipy.integrate import quad
+
+        x = float(x)
+
+        if not np.isfinite(x) or x < 0:
+            raise ValueError("Invalid Debye function argument")
+
+        if x == 0:
+            return 1.0
+
+        # High-temperature expansion.
+        if x < 1.0e-4:
+            return 1.0 - 3.0*x/8.0 + x**2/20.0
+
+        # Low-temperature asymptotic limit.
+        if x > 100.0:
+            return np.pi**4 / (5.0 * x**3)
+
+        def integrand(t):
+
+            if t == 0:
+                return 0.0
+
+            return t**3 / np.expm1(t)
+
+        integral, _ = quad(
+            integrand,
+            0.0,
+            x,
+            epsabs=1.0e-12,
+            epsrel=1.0e-12,
+        )
+
+        return 3.0 * integral / x**3
+
+    @staticmethod
+    def mjs_vibrational_entropy(theta, temperature):
+        """Calculate MJS vibrational entropy in kB/atom."""
+
+        if not np.isfinite(theta) or theta <= 0:
+            raise ValueError("Invalid Debye temperature")
+
+        if not np.isfinite(temperature) or temperature < 0:
+            raise ValueError("Invalid temperature")
+
+        if temperature == 0:
+            return 0.0
+
+        x = theta / temperature
+
+        D = LammpsExperiment.debye_function(x)
+
+        S_vib = (
+            4.0 * D
+            - 3.0 * np.log(-np.expm1(-x))
+        )
+
+        return float(S_vib)
+
+    def calculate_mjs(
+        self,
+        ni_fraction,
+        temperature,
+        method="Pressure",
+        p=0.617,
+    ):
+        """Calculate MJS properties from an existing EOS fit."""
+
+        from scipy.constants import Boltzmann, electron_volt
+
+        if method == "Internal energy":
+
+            fit = self.bm_fit
+
+        elif method == "Pressure":
+
+            fit = self.pressure_fit
+
+        else:
+
+            raise ValueError(
+                "method must be 'Internal energy' or 'Pressure'"
+            )
+
+        if fit is None:
+            raise ValueError(
+                "The requested EOS must be fitted first"
+            )
+
+        a0 = fit["a0_A"]
+        B0 = fit["B0_GPa"]
+
+        theta = self.mjs_debye_temperature(
+            a0_A=a0,
+            B0_GPa=B0,
+            ni_fraction=ni_fraction,
+            p=p,
+        )
+
+        S_vib = self.mjs_vibrational_entropy(
+            theta,
+            temperature,
+        )
+
+        return {
+            "method": method,
+            "Ni_at_pct": 100.0 * ni_fraction,
+            "temperature": temperature,
+            "a0_A": a0,
+            "B0_GPa": B0,
+            "Theta_MJS_K": theta,
+            "S_vib_kB_per_atom": S_vib,
+            "S_vib_eV_per_K_per_atom": (
+                S_vib * Boltzmann / electron_volt
+            ),
+            "TS_vib_eV_per_atom": (
+                temperature * S_vib
+                * Boltzmann / electron_volt
+            ),
+            "MJS_prefactor": p,
+        }
