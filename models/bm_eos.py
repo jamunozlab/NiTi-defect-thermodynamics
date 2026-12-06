@@ -20,7 +20,10 @@ class LammpsExperiment:
     """Load thermo.npz files for an experiment and analyze its energy EOS."""
 
     COLUMNS = ("Step", "Temp", "TotEng", "Press")
+    OPTIONAL_COLUMNS = ("PotEng", "KinEng")
+
     EV_PER_A3_TO_GPA = 160.21766208
+    KB_EV_PER_K = 8.617333262e-5
 
     def __init__(self, experiment_name, repo_root=".", npz_filename="thermo.npz"):
         self.experiment_name = experiment_name
@@ -56,6 +59,10 @@ class LammpsExperiment:
                     print(f"WARNING: Missing {missing}, skipping {simulation_name}")
                     continue
                 columns = {key: np.asarray(data[key]) for key in self.COLUMNS}
+
+                for key in self.OPTIONAL_COLUMNS:
+                    if key in data.files:
+                        columns[key] = np.asarray(data[key])
 
             if len({len(values) for values in columns.values()}) != 1:
                 print(f"WARNING: Inconsistent array lengths, skipping {simulation_name}")
@@ -109,85 +116,237 @@ class LammpsExperiment:
             + (eta - 1.0) ** 2 * (6.0 - 4.0 * eta)
         )
 
-    def fit_birch_murnaghan(self, discard_fraction=0.5):
-        """Fit per-atom mean late-time NVT internal energies to third-order BM.
+    def fit_birch_murnaghan(
+        self,
+        discard_fraction=0.5,
+        energy="TotEng",
+        temperature=None,
+    ):
+        """Fit per-atom mean late-time NVT energies to third-order BM.
 
-        Requires pristine B2 cubic supercells in atoms_positions.data.
-        Returns a dictionary; also stores fit parameters in self.bm_fit and
-        one row per simulation in self.bm_data.
+        Supported energy estimators:
+            TotEng: measured total energy.
+            PotEng: measured potential energy.
+            InternalEng: potential energy plus analytical kinetic energy.
+
+        Requires pristine cubic B2 supercells.
         """
+
         if not 0 <= discard_fraction < 1:
             raise ValueError("discard_fraction must be in [0, 1)")
 
+        valid_energies = ("TotEng", "PotEng", "InternalEng")
+
+        if energy not in valid_energies:
+            raise ValueError(
+                f"energy must be one of {valid_energies}"
+            )
+
+        if energy == "InternalEng":
+            if temperature is None:
+                raise ValueError(
+                    "Specify the target temperature for InternalEng"
+                )
+
+            if not np.isfinite(temperature) or temperature < 0:
+                raise ValueError("Invalid temperature")
+
         rows = []
-        for sim_id, group in self.df.groupby("simulation_id", sort=False):
-            path = self.repo_root / "simulations" / sim_id / "atoms_positions.data"
+
+        for sim_id, group in self.df.groupby(
+            "simulation_id", sort=False
+        ):
+
+            # Read simulation geometry.
+
+            path = (
+                self.repo_root / "simulations"
+                / sim_id / "atoms_positions.data"
+            )
+
             if not path.is_file():
                 raise FileNotFoundError(path)
 
             natoms = None
             box = {}
+
             with path.open() as f:
                 for line in f:
+
                     parts = line.split()
+
                     if len(parts) >= 2 and parts[1] == "atoms":
                         natoms = int(parts[0])
-                    if len(parts) >= 4 and parts[2] in ("xlo", "ylo", "zlo"):
-                        box[parts[2][0]] = float(parts[1]) - float(parts[0])
+
+                    if (
+                        len(parts) >= 4
+                        and parts[2] in ("xlo", "ylo", "zlo")
+                    ):
+                        box[parts[2][0]] = (
+                            float(parts[1]) - float(parts[0])
+                        )
+
                     if natoms is not None and len(box) == 3:
                         break
-            if natoms is None or len(box) != 3:
-                raise ValueError(f"Cannot read atom count/box from {path}")
-            if not np.allclose(list(box.values()), list(box.values())[0]):
-                raise ValueError(f"Noncubic simulation box: {sim_id}")
 
-            ncell = round((natoms / 2.0) ** (1.0 / 3.0))
+            if natoms is None or len(box) != 3:
+                raise ValueError(
+                    f"Cannot read atom count/box from {path}"
+                )
+
+            if not np.allclose(
+                list(box.values()), list(box.values())[0]
+            ):
+                raise ValueError(
+                    f"Noncubic simulation box: {sim_id}"
+                )
+
+            ncell = round((natoms / 2.0)**(1.0 / 3.0))
+
             if 2 * ncell**3 != natoms:
-                raise ValueError(f"Expected pristine B2 atom count for {sim_id}: {natoms}")
+                raise ValueError(
+                    f"Expected pristine B2 atom count "
+                    f"for {sim_id}: {natoms}"
+                )
+
             a = box["x"] / ncell
             V = a**3 / 2.0
+
+            # Select the late-time portion of the trajectory.
+
             group = group.sort_values("Step")
-            first = int(np.floor(len(group) * discard_fraction))
+
+            first = int(
+                np.floor(len(group) * discard_fraction)
+            )
+
             late = group.iloc[first:]
+
+            if len(late) < 2:
+                raise ValueError(
+                    f"Insufficient thermo samples for {sim_id}"
+                )
+
+            # Select the energy estimator.
+
+            source = (
+                "PotEng" if energy == "InternalEng" else energy
+            )
+
+            if source not in late.columns:
+                raise ValueError(
+                    f"{source} is unavailable for {sim_id}"
+                )
+
+            energy_samples = late[source].to_numpy(dtype=float)
+
+            if not np.all(np.isfinite(energy_samples)):
+                raise ValueError(
+                    f"Missing or invalid {source} data for {sim_id}"
+                )
+
+            # Analytical kinetic-energy contribution.
+
+            kinetic_correction = 0.0
+
+            if energy == "InternalEng":
+                kinetic_correction = (
+                    1.5 * (natoms - 1)
+                    * self.KB_EV_PER_K
+                    * temperature
+                )
+
             rows.append({
                 "simulation_id": sim_id,
                 "a": a,
                 "V": V,
-                "E": late["TotEng"].mean() / natoms,
-                "E_std": late["TotEng"].std(ddof=1) / natoms,
+                "E": (
+                    energy_samples.mean() + kinetic_correction
+                ) / natoms,
+                "E_std": energy_samples.std(ddof=1) / natoms,
+                "T_mean": late["Temp"].mean(),
                 "n_samples": len(late),
             })
 
-        points = pd.DataFrame(rows).sort_values("V").reset_index(drop=True)
+        # Construct energy-volume dataset.
+
+        points = (
+            pd.DataFrame(rows)
+            .sort_values("V")
+            .reset_index(drop=True)
+        )
+
         if len(points) < 4 or points["V"].nunique() < 4:
-            raise ValueError("At least four distinct volumes are required")
+            raise ValueError(
+                "At least four distinct volumes are required"
+            )
 
         V = points["V"].to_numpy()
         E = points["E"].to_numpy()
+
+        # Initial estimates for the BM parameters.
+
         imin = int(np.argmin(E))
         quad = np.polyfit(V, E, 2)
-        B_guess = max(2.0 * quad[0] * V[imin], 0.01)
-        p0 = [E[imin], V[imin], B_guess, 4.0]
-        bounds = ([-np.inf, V.min() * 0.8, 1e-8, 0.0],
-                  [np.inf, V.max() * 1.2, np.inf, 12.0])
-        popt, pcov = curve_fit(self._birch_murnaghan, V, E, p0=p0,
-                               bounds=bounds, maxfev=30000)
+
+        B_guess = max(
+            2.0 * quad[0] * V[imin], 0.01
+        )
+
+        p0 = [
+            E[imin],
+            V[imin],
+            B_guess,
+            4.0,
+        ]
+
+        bounds = (
+            [-np.inf, V.min()*0.8, 1e-8, 0.0],
+            [np.inf, V.max()*1.2, np.inf, 12.0],
+        )
+
+        # Third-order Birch-Murnaghan fit.
+
+        popt, pcov = curve_fit(
+            self._birch_murnaghan,
+            V,
+            E,
+            p0=p0,
+            bounds=bounds,
+            maxfev=30000,
+        )
+
         E0, V0, B0, B0_prime = popt
+
         self.bm_data = points
+
         self.bm_fit = {
             "E0_eV_per_atom": E0,
             "V0_A3_per_atom": V0,
-            "a0_A": (2.0 * V0) ** (1.0 / 3.0),
+            "a0_A": (2.0 * V0)**(1.0 / 3.0),
             "B0_eV_per_A3": B0,
             "B0_GPa": B0 * self.EV_PER_A3_TO_GPA,
             "B0_prime": B0_prime,
             "parameters": popt,
             "covariance": pcov,
             "discard_fraction": discard_fraction,
+            "energy": energy,
+            "temperature": temperature,
         }
-        print(f"Equilibrium lattice parameter (energy minimum): {self.bm_fit['a0_A']:.5f} Å")
-        print(f"Bulk modulus: {self.bm_fit['B0_GPa']:.3f} GPa")
+
+        print(f"Energy estimator: {energy}")
+
+        print(
+            "Equilibrium lattice parameter (energy minimum): "
+            f"{self.bm_fit['a0_A']:.5f} Å"
+        )
+
+        print(
+            f"Bulk modulus: {self.bm_fit['B0_GPa']:.3f} GPa"
+        )
+
         print(f"B0' = {B0_prime:.3f}")
+
         return self.bm_fit
 
     def plot_birch_murnaghan(self, ax=None):
@@ -204,6 +363,17 @@ class LammpsExperiment:
                 label="3rd-order Birch–Murnaghan")
         ax.axvline(self.bm_fit["V0_A3_per_atom"], linestyle="--", alpha=0.6)
         ax.set_xlabel(r"Volume per atom ($\mathrm{\AA}^3$)")
+
+        energy_labels = {
+            "TotEng": "Mean total energy (eV/atom)",
+            "PotEng": "Mean potential energy (eV/atom)",
+            "InternalEng": "Internal energy (eV/atom)",
+        }
+
+        ax.set_ylabel(
+            energy_labels[self.bm_fit.get("energy", "TotEng")]
+        )
+
         ax.set_ylabel("Mean total energy (eV/atom)")
         ax.set_title(f"{self.experiment_name}: Birch–Murnaghan EOS")
         ax.legend()
@@ -226,6 +396,232 @@ class LammpsExperiment:
             * (eta**3.5 - eta**2.5)
             * (1.0 + 0.75 * (B0_prime - 4.0) * (eta - 1.0))
         )
+
+    def fit_birch_murnaghan_pressure(
+        self,
+        discard_fraction=0.5,
+    ):
+        """Fit mean late-time NVT pressures to third-order BM.
+
+        Volumes are expressed in Angstrom^3/atom.
+        Pressures and bulk moduli are expressed in GPa.
+
+        Requires pristine cubic B2 supercells.
+        """
+
+        if not 0 <= discard_fraction < 1:
+            raise ValueError(
+                "discard_fraction must be in [0, 1)"
+            )
+
+        rows = []
+
+        for sim_id, group in self.df.groupby(
+            "simulation_id", sort=False
+        ):
+
+            # Read simulation geometry.
+
+            path = (
+                self.repo_root / "simulations"
+                / sim_id / "atoms_positions.data"
+            )
+
+            if not path.is_file():
+                raise FileNotFoundError(path)
+
+            natoms = None
+            box = {}
+
+            with path.open() as f:
+                for line in f:
+
+                    parts = line.split()
+
+                    if len(parts) >= 2 and parts[1] == "atoms":
+                        natoms = int(parts[0])
+
+                    if (
+                        len(parts) >= 4
+                        and parts[2] in ("xlo", "ylo", "zlo")
+                    ):
+                        box[parts[2][0]] = (
+                            float(parts[1]) - float(parts[0])
+                        )
+
+                    if natoms is not None and len(box) == 3:
+                        break
+
+            if natoms is None or len(box) != 3:
+                raise ValueError(
+                    f"Cannot read atom count/box from {path}"
+                )
+
+            if not np.allclose(
+                list(box.values()), list(box.values())[0]
+            ):
+                raise ValueError(
+                    f"Noncubic simulation box: {sim_id}"
+                )
+
+            ncell = round((natoms / 2.0)**(1.0 / 3.0))
+
+            if 2 * ncell**3 != natoms:
+                raise ValueError(
+                    f"Expected pristine B2 atom count "
+                    f"for {sim_id}: {natoms}"
+                )
+
+            a = box["x"] / ncell
+            V = a**3 / 2.0
+
+            # Select late-time thermodynamic data.
+
+            group = group.sort_values("Step")
+
+            first = int(
+                np.floor(len(group) * discard_fraction)
+            )
+
+            late = group.iloc[first:]
+
+            if len(late) < 2:
+                raise ValueError(
+                    f"Insufficient thermo samples for {sim_id}"
+                )
+
+            # Convert pressure from bar to GPa.
+
+            pressure_samples = (
+                late["Press"].to_numpy(dtype=float) * 1.0e-4
+            )
+
+            if not np.all(np.isfinite(pressure_samples)):
+                raise ValueError(
+                    f"Invalid pressure data for {sim_id}"
+                )
+
+            rows.append({
+                "simulation_id": sim_id,
+                "a": a,
+                "V": V,
+                "P": pressure_samples.mean(),
+                "P_std": pressure_samples.std(ddof=1),
+                "T_mean": late["Temp"].mean(),
+                "n_samples": len(late),
+            })
+
+        # Construct pressure-volume dataset.
+
+        points = (
+            pd.DataFrame(rows)
+            .sort_values("V")
+            .reset_index(drop=True)
+        )
+
+        if len(points) < 4 or points["V"].nunique() < 4:
+            raise ValueError(
+                "At least four distinct volumes are required"
+            )
+
+        V = points["V"].to_numpy()
+        P = points["P"].to_numpy()
+
+        # Initial parameter estimates from a linear fit.
+
+        slope, intercept = np.polyfit(V, P, 1)
+
+        if slope < 0:
+
+            V0_guess = -intercept / slope
+
+            V0_guess = np.clip(
+                V0_guess, V.min(), V.max()
+            )
+
+        else:
+
+            V0_guess = V[np.argmin(np.abs(P))]
+
+        B_guess = max(
+            -V0_guess * slope, 1.0
+        )
+
+        p0 = [
+            V0_guess,
+            B_guess,
+            4.0,
+        ]
+
+        bounds = (
+            [V.min()*0.8, 1e-8, 0.0],
+            [V.max()*1.2, np.inf, 12.0],
+        )
+
+        # Third-order Birch-Murnaghan pressure fit.
+
+        popt, pcov = curve_fit(
+            self._birch_murnaghan_pressure,
+            V,
+            P,
+            p0=p0,
+            bounds=bounds,
+            maxfev=30000,
+        )
+
+        V0, B0, B0_prime = popt
+
+        # Calculate residuals.
+
+        P_fit = self._birch_murnaghan_pressure(
+            V, *popt
+        )
+
+        points["P_fit"] = P_fit
+        points["P_residual"] = P - P_fit
+
+        rmse = np.sqrt(
+            np.mean((P - P_fit)**2)
+        )
+
+        self.bm_pressure_data = points
+
+        self.bm_pressure_fit = {
+            "V0_A3_per_atom": V0,
+            "a0_A": (2.0 * V0)**(1.0 / 3.0),
+            "B0_GPa": B0,
+            "B0_eV_per_A3": (
+                B0 / self.EV_PER_A3_TO_GPA
+            ),
+            "B0_prime": B0_prime,
+            "RMSE_GPa": rmse,
+            "parameters": popt,
+            "covariance": pcov,
+            "discard_fraction": discard_fraction,
+        }
+
+        print("Pressure-based Birch-Murnaghan fit")
+
+        print(
+            f"Equilibrium lattice parameter: "
+            f"{self.bm_pressure_fit['a0_A']:.5f} Å"
+        )
+
+        print(
+            f"Isothermal bulk modulus: {B0:.3f} GPa"
+        )
+
+        print(f"B0' = {B0_prime:.3f}")
+
+        print(f"RMSE = {rmse:.5f} GPa")
+
+        if not V.min() <= V0 <= V.max():
+            print(
+                "Warning: equilibrium volume is outside "
+                "the sampled volume range."
+            )
+
+        return self.bm_pressure_fit
 
     def fit_pressure_eos(self, discard_fraction=0.5):
         """Fit mean NVT pressures to a third-order BM EOS.
@@ -484,6 +880,72 @@ class LammpsExperiment:
 
         return ax
 
+
+    def plot_birch_murnaghan_pressure(self, ax=None):
+
+        if (
+            self.bm_pressure_data is None
+            or self.bm_pressure_fit is None
+        ):
+            raise RuntimeError(
+                "Run fit_birch_murnaghan_pressure() first"
+            )
+
+        if ax is None:
+            fig, ax = plt.subplots(figsize=(7, 5))
+
+        points = self.bm_pressure_data
+        fit = self.bm_pressure_fit
+
+        V = points["V"].to_numpy()
+        P = points["P"].to_numpy()
+
+        V_dense = np.linspace(
+            V.min(), V.max(), 300
+        )
+
+        P_dense = self._birch_murnaghan_pressure(
+            V_dense,
+            *fit["parameters"],
+        )
+
+        ax.scatter(
+            V, P,
+            label="MD mean pressure",
+            zorder=3,
+        )
+
+        ax.plot(
+            V_dense,
+            P_dense,
+            label="Birch-Murnaghan fit",
+        )
+
+        ax.axhline(
+            0.0,
+            color="gray",
+            linestyle="--",
+            linewidth=1,
+        )
+
+        ax.axvline(
+            fit["V0_A3_per_atom"],
+            color="gray",
+            linestyle=":",
+            linewidth=1,
+            label=r"$V_0$",
+        )
+
+        ax.set_xlabel(
+            r"Volume per atom ($\mathrm{\AA^3}$)"
+        )
+
+        ax.set_ylabel("Pressure (GPa)")
+
+        ax.legend()
+
+        return ax
+
     @staticmethod
     def mjs_debye_temperature(
         a0_A,
@@ -624,7 +1086,7 @@ class LammpsExperiment:
 
         elif method == "Pressure":
 
-            fit = self.pressure_fit
+            fit = self.bm_pressure_fit
 
         else:
 
@@ -669,3 +1131,4 @@ class LammpsExperiment:
             ),
             "MJS_prefactor": p,
         }
+
