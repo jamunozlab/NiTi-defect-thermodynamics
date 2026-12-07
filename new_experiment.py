@@ -41,186 +41,101 @@ if __name__ == "__main__":
 
     #### SCRIPT SHOULD BE BELOW ####
 
-    import numpy as np
-
-    # Complementary antisite-pair introduction sweep
-    # starting from Ni51Ti49.
-    #
-    # Preserve all 160 preexisting Ni_Ti antisites.
-    # Introduce 0, 1, 2, 3, 4, 5 additional antisite pairs.
-    # Maintain constant overall composition.
+    # Birch-Murnaghan equation-of-state experiment.
+    # Off-stoichiometric B2 Ni52Ti48.
 
     system_size = 20
-    temperature = 300
-    lattice_parameter = 3.00
+    temperature = 600
     random_seed = 12347
+    nproc = 2
 
-    total_atoms = 2 * system_size**3
-    n_Ni_sites = system_size**3
-    n_Ti_sites = system_size**3
+    ni_fraction = 0.52
 
-    initial_Ni_fraction = 0.51
-    max_pairs = 5
-
-    initial_n_Ni_Ti = int(
-        round((initial_Ni_fraction - 0.50) * total_atoms)
-    )
-
-    # Generate the ordered B2 structure.
-    # Type 1 = Ni, type 2 = Ti.
-
-    reference_atom_types = np.tile(
-        [1, 2], system_size**3
-    )
-
-    # Sublattice indices (zero-based).
-
-    Ni_sites = np.arange(0, total_atoms, 2)
-    Ti_sites = np.arange(1, total_atoms, 2)
-
-    rng = np.random.RandomState(random_seed)
-
-    # Reproduce the original Ni51Ti49 reference configuration.
-
-    initial_Ni_Ti_indices = rng.choice(
-        Ti_sites,
-        size=initial_n_Ni_Ti,
-        replace=False,
-    )
-
-    reference_atom_types[initial_Ni_Ti_indices] = 1
-
-    # Reproduce the minority Ti_Ni antisite positions
-    # used in experiments 000056-000058.
-    #
-    # Select eight positions, as in the previous experiment,
-    # even though only the first five will be used here.
-
-    new_Ti_Ni_indices = rng.choice(
-        Ni_sites,
-        size=8,
-        replace=False,
-    )
-
-    # Identify correctly occupied Ti sublattice sites.
-    # Exclude all preexisting Ni_Ti antisites.
-
-    Ti_Ti_indices = Ti_sites[
-        reference_atom_types[Ti_sites] == 2
+    lattice_parameters = [
+        i / 100.0 for i in range(294, 307)
     ]
 
-    # Select additional Ni_Ti antisite positions.
+    total_atoms = 2 * system_size**3
 
-    new_Ni_Ti_indices = rng.choice(
-        Ti_Ti_indices,
-        size=max_pairs,
-        replace=False,
+    n_ni = round(ni_fraction * total_atoms)
+    n_ti = total_atoms - n_ni
+
+    n_constitutional_antisites = (
+        n_ni - total_atoms // 2
     )
+
+    atom_type_to_reduce = 2
+
+    reduction_percentage = (
+        n_constitutional_antisites + 0.5
+    ) / total_atoms
+
+    assert len(lattice_parameters) == 13
+    assert n_ni + n_ti == total_atoms
+    assert n_ni == 8320
+    assert n_ti == 7680
+    assert n_constitutional_antisites == 320
+    assert int(
+        total_atoms * reduction_percentage
+    ) == n_constitutional_antisites
 
     experiment_description = (
-        "NiTi LAMMPS antisite-pair introduction sweep\n"
-        "Reference composition: Ni51Ti49\n"
+        "NiTi LAMMPS Birch-Murnaghan EOS experiment\n"
+        "Purpose: Energy-volume and pressure-volume analysis\n"
+        "Structure: B2 NiTi with constitutional Ni antisites\n"
+        "Composition: Ni52Ti48\n"
         f"Temperature: {temperature} K\n"
-        f"Lattice parameter: {lattice_parameter:.2f} Angstrom\n"
-        f"System size: {system_size} x {system_size} x {system_size}\n"
-        "Defect species: complementary antisite pairs\n"
-        f"Preexisting Ni_Ti antisites: {initial_n_Ni_Ti}\n"
-        f"Introduced antisite pairs: 0 through {max_pairs} inclusive\n"
-        "Constant composition: Ni51Ti49\n"
-        "Preserved preexisting antisite positions\n"
-        "Reused minority Ti_Ni antisite positions\n"
-        "Randomly distributed complementary antisites\n"
-        "Explicit atom_types arrays\n"
-        "Nested antisite-pair configurations\n"
+        f"System size: {system_size} x "
+        f"{system_size} x {system_size}\n"
+        f"Total atoms: {total_atoms}\n"
+        f"Ni atoms: {n_ni}\n"
+        f"Ti atoms: {n_ti}\n"
+        "Boundary conditions: Periodic\n"
+        "Lattice parameters (Angstrom): "
+        + ", ".join(f"{a:.2f}" for a in lattice_parameters)
+        + "\n"
+        "Lattice parameter increment: 0.01 Angstrom\n"
+        f"Constitutional Ni antisites: "
+        f"{n_constitutional_antisites}\n"
+        "Constitutional Ti antisites: 0\n"
+        f"Constitutional antisite fraction: "
+        f"{100 * n_constitutional_antisites / total_atoms:.2f}%\n"
+        "No complementary antisites\n"
         "No vacancies\n"
         f"Random seed: {random_seed}\n"
-        "MPI processes per simulation: 4\n"
+        f"MPI processes per simulation: {nproc}\n"
+        f"Default input dictionary: "
+        f"{args.default_input_dictionary_name}\n"
+        f"Number of simulations: {len(lattice_parameters)}\n"
     )
 
-    previous_atom_types = reference_atom_types.copy()
-
-    for n_pairs in range(max_pairs + 1):
-
-        atom_types = reference_atom_types.copy()
-
-        # Introduce complementary antisites.
-
-        atom_types[new_Ti_Ni_indices[:n_pairs]] = 2
-        atom_types[new_Ni_Ti_indices[:n_pairs]] = 1
-
-        # Verify the configuration.
-
-        n_Ni_Ti = np.count_nonzero(
-            atom_types[Ti_sites] == 1
-        )
-
-        n_Ti_Ni = np.count_nonzero(
-            atom_types[Ni_sites] == 2
-        )
-
-        n_Ni = np.count_nonzero(atom_types == 1)
-        n_Ti = np.count_nonzero(atom_types == 2)
-
-        # Verify antisite populations.
-
-        assert n_Ti_Ni == n_pairs
-        assert n_Ni_Ti == initial_n_Ni_Ti + n_pairs
-
-        # Verify constant composition.
-
-        assert n_Ni == n_Ni_sites + initial_n_Ni_Ti
-        assert n_Ti == n_Ti_sites - initial_n_Ni_Ti
-        assert n_Ni + n_Ti == total_atoms
-
-        # Verify preservation of all original antisites.
-
-        assert np.all(
-            atom_types[initial_Ni_Ti_indices] == 1
-        )
-
-        # Verify the number of modified atomic identities
-        # relative to the reference configuration.
-
-        assert np.count_nonzero(
-            atom_types != reference_atom_types
-        ) == 2 * n_pairs
-
-        # Verify nested configurations.
-
-        if n_pairs > 0:
-
-            assert np.count_nonzero(
-                atom_types != previous_atom_types
-            ) == 2
-
-        previous_atom_types = atom_types.copy()
+    for lattice_parameter in lattice_parameters:
 
         sim_params_dict = {
             "temperature": temperature,
             "lattice_parameter": lattice_parameter,
             "system_size": system_size,
-            "atom_types": atom_types.tolist(),
-            "atom_type_to_reduce": 2,
-            "reduction_percentage": 0.0,
+            "atom_type_to_reduce": atom_type_to_reduce,
+            "reduction_percentage": reduction_percentage,
             "defect_percentage": 0.0,
-            "atom_type_to_remove": 2,
+            "atom_type_to_remove": 1,
             "vacancy_percentage": 0.0,
             "random_seed": random_seed,
         }
 
         sbatch_options_dict = {
-            "nproc": 4,
+            "nproc": nproc,
         }
 
         print(
-            f"Creating simulation with {n_pairs} new antisite pairs "
-            f"(Ni_Ti: {n_Ni_Ti}, "
-            f"Ti_Ni: {n_Ti_Ni}, "
-            f"Total antisites: {n_Ni_Ti + n_Ti_Ni}, "
-            f"Ni atoms: {n_Ni}, "
-            f"Ti atoms: {n_Ti}, "
-            f"Ni concentration: "
-            f"{100.0 * n_Ni / total_atoms:.6f}%)"
+            f"Creating Ni52Ti48 simulation: "
+            f"T = {temperature} K, "
+            f"a = {lattice_parameter:.2f} Angstrom, "
+            f"N = {total_atoms}, "
+            f"Ni = {n_ni}, "
+            f"Ti = {n_ti}, "
+            f"Ni antisites = {n_constitutional_antisites}, "
+            f"seed = {random_seed}"
         )
 
         simulation_id = new_simulation_from_default(
@@ -235,6 +150,8 @@ if __name__ == "__main__":
         )
 
         simulation_ids.append(simulation_id)
+
+    assert len(simulation_ids) == len(lattice_parameters)
 
     experiment_id = find_next_available_file(
         "experiment", experiments_path
