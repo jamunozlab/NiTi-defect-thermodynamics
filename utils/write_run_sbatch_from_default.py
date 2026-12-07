@@ -188,3 +188,76 @@ def write_run_sbatch_from_default_mac(
         f.writelines(lines)
 
     output_file.chmod(0o755)
+
+
+
+def write_run_sbatch_from_default_jakar_lammps(
+    simulation_path,
+    executable,
+    **kwargs
+):
+    """
+    Write a SLURM submission script for LAMMPS on Jakar.
+    """
+
+    from pathlib import Path
+    from shlex import quote
+
+    options = {
+        "nproc": 4,
+        "account": "jakar_partner_physj",
+        "qos": "jakar_medium_physj",
+        "partition": "medium",
+        "time": "06:00:00",
+        "mem": "8G",
+        "job_name": "NiTi",
+    }
+
+    options.update(kwargs)
+
+    nproc = int(options["nproc"])
+
+    if not 1 <= nproc <= 40:
+        raise ValueError(
+            "Single-node Jakar jobs require 1-40 MPI ranks."
+        )
+
+    simulation_path = Path(simulation_path).resolve()
+
+    lines = [
+        "#!/bin/bash\n",
+        f'#SBATCH --job-name={options["job_name"]}\n',
+        f'#SBATCH --account={options["account"]}\n',
+        f'#SBATCH --qos={options["qos"]}\n',
+        f'#SBATCH --partition={options["partition"]}\n',
+        "#SBATCH --nodes=1\n",
+        f"#SBATCH --ntasks={nproc}\n",
+        "#SBATCH --cpus-per-task=1\n",
+        f'#SBATCH --mem={options["mem"]}\n',
+        f'#SBATCH --time={options["time"]}\n',
+        "#SBATCH --output=slurm_%j.out\n",
+        "#SBATCH --error=slurm_%j.err\n",
+        "\n",
+        "set -eo pipefail\n",
+        "\n",
+        'source "/work/$USER/software/lammps_env.sh"\n',
+        "\n",
+        f"cd {quote(str(simulation_path))}\n",
+        "\n",
+        'echo "Node: $(hostname)"\n',
+        'echo "Date: $(date)"\n',
+        'echo "MPI ranks: $SLURM_NTASKS"\n',
+        "\n",
+        'mpirun -np "$SLURM_NTASKS" '
+        f"{quote('./' + executable)} "
+        "-in inputc > output.txt 2>&1\n",
+        "\n",
+        'echo "Job finished: $(date)"\n',
+    ]
+
+    output_file = simulation_path / "runc.sbatch"
+
+    with open(output_file, "w") as f:
+        f.writelines(lines)
+
+    output_file.chmod(0o755)
