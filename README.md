@@ -1,98 +1,60 @@
 # NiTi Defect Thermodynamics
 
-This repository implements a lightweight, reproducible workflow for generating, running, extracting, and analyzing molecular-dynamics (MD) simulations of B2 NiTi using LAMMPS and a modified embedded-atom method (MEAM) potential. **UTEP (Utilities To Execute Pipelines)** organizes parameter sweeps into simulation directories and experiment manifests.
+A lightweight, reproducible workflow for molecular-dynamics simulations of B2 NiTi using LAMMPS and a modified embedded-atom method (MEAM) potential. **UTEP (Utilities To Execute Pipelines)** organizes simulations into experiments; **UTEP-plex** organizes collections of independent experiments. The scientific pipeline is shared between macOS and the UTEP Jakar HPC cluster.
 
-The same scientific pipeline runs on macOS and the UTEP Jakar HPC cluster. The experiment defines what to calculate, the configuration defines where to calculate it, and the utilities define how to execute it.
+The experiment defines what to calculate, configuration defines where to calculate it, and utilities define how to execute it. Raw simulation output is retained separately from the compact data used for analysis.
 
 ## Workflow
 
-1. **Generate:** define parameter sweeps and generate structures and LAMMPS inputs.
-2. **Execute:** run locally with MPI on macOS or submit single-node MPI jobs through SLURM on Jakar.
-3. **Extract (ETL):** convert thermodynamic output in `log.lammps` to `thermo.npz`.
-4. **Fit:** fit a third-order Birch–Murnaghan equation of state (EOS) to energy–volume data using `models/bm_eos.py`.
-5. **Build a DataFrame:** summarize experiment-level EOS results using `build_dataframe.py`.
+1. Generate atomic configurations, inputs and experiment manifests.
+2. Execute locally with MPI or submit jobs to SLURM.
+3. Extract thermodynamic data into `thermo.npz`, optionally compressing verified raw output.
+4. Fit energy–volume data to a Birch–Murnaghan equation of state (EOS).
+5. Build experiment-level pandas DataFrames for scientific analysis.
 
-## Requirements
+## Requirements and repository layout
 
-- Python 3, NumPy, pandas, SciPy, Matplotlib
-- LAMMPS with MEAM support and an MPI implementation
-- Unix-like shell; SLURM on Jakar
-- Optional: Jupyter Notebook or JupyterLab
+Python 3, NumPy, pandas, SciPy, Matplotlib; MPI-enabled LAMMPS with MEAM support; SLURM on Jakar. Jupyter is optional. NumPy alone suffices for generation and ETL.
 
-On macOS, activate an existing Conda environment (for example, `moga`) and install dependencies as needed:
-
-```bash
-conda activate moga
-conda install numpy pandas scipy matplotlib
+```text
+new_experiment.py                 # Single experiment
+new_experiment_plex.py            # Collection of antisite EOS experiments
+etl_experiment_lammps.py          # Extraction and optional compression
+build_dataframe.py                # Experiment-level EOS summaries
+UTEP_LAMMPS_experiment_analysis.ipynb
+models/bm_eos.py                  # LammpsExperiment and EOS
+utils/config.py                   # Backend, paths, executable
+utils/default_dictionaries.py
+utils/new_simulation_from_default.py
+utils/write_input_from_default.py
+utils/write_run_sbatch_from_default.py
+utils/lammps_etl_utils.py
+executables/                      # MEAM files and local executable link
+simulations/                      # Generated simulation directories
+experiments/                      # Generated experiment manifests
+dataframes/                       # Processed experiment summaries
 ```
 
-On Jakar, a virtual environment can be maintained outside the repository:
+On macOS, activate an existing environment (e.g. `conda activate moga`) and install dependencies as needed. On Jakar:
 
 ```bash
+mkdir -p /work/$USER/niti_defects
 python3 -m venv /work/$USER/niti_defects/venv
 source /work/$USER/niti_defects/venv/bin/activate
 python -m pip install numpy pandas scipy matplotlib
 ```
 
-Only NumPy is needed for the current simulation-generation workflow. The other packages support analysis.
+## Configuration
 
-## Repository layout
-
-```text
-NiTi-defect-thermodynamics/
-├── new_experiment.py                     # Scientific parameter sweeps
-├── etl_experiment_lammps.py               # LAMMPS logs to thermo.npz
-├── build_dataframe.py                    # Experiment-level EOS summaries
-├── UTEP_LAMMPS_experiment_analysis.ipynb
-├── models/
-│   └── bm_eos.py                         # LammpsExperiment and BM EOS
-├── dataframes/
-├── utils/
-│   ├── config.py                         # Backend, paths, executable
-│   ├── default_dictionaries.py           # Simulation defaults
-│   ├── new_simulation_from_default.py    # Setup and execution dispatch
-│   ├── write_input_from_default.py       # LAMMPS input and B2 structure
-│   ├── write_run_sbatch_from_default.py  # Local and SLURM launchers
-│   └── lammps_etl_utils.py
-├── executables/
-│   ├── NiTi.library.meam
-│   ├── NiTi.meam
-│   └── lmp_mpi                          # macOS executable symlink
-├── simulations/
-└── experiments/
-```
-
-## Configure LAMMPS and UTEP
-
-`utils/config.py` determines repository paths relative to its own location. It selects `mac` on Darwin and `jakar` otherwise. This is a two-platform convention, not general Linux cluster detection. Override it with `NITI_BACKEND=mac` or `NITI_BACKEND=jakar` if appropriate for the machine.
-
-The variable `lammps_executable_path` identifies the executable for the selected backend. The simulation-local executable link retains the name `lmp_mpi` on both platforms. Potential files are linked from `executables/`:
-
-```python
-other_files = ["NiTi.library.meam", "NiTi.meam"]
-```
-
-Do not add `atoms_positions.data` to `other_files`; it is generated independently for each simulation.
+`utils/config.py` resolves paths relative to the repository and selects `mac` on Darwin and `jakar` otherwise. Override with `NITI_BACKEND` if necessary. This is a two-platform convention, not generic Linux cluster detection. `lammps_executable_path` identifies the actual executable; simulation-local links retain the name `lmp_mpi`. Potential files `NiTi.library.meam` and `NiTi.meam` are linked from `executables/`. Initial atomic configurations are generated, not linked.
 
 ### macOS
 
-The tracked `executables/lmp_mpi` is a symbolic link, not a bundled executable. In the original setup it points to `/opt/homebrew/bin/lmp_mpi`. Install a compatible MPI-enabled LAMMPS with MEAM support. If the local installation differs, configure `lammps_executable_path` in `utils/config.py` or update the local symlink. Avoid committing unintended machine-specific symlink changes.
+The tracked `executables/lmp_mpi` symlink originally points to `/opt/homebrew/bin/lmp_mpi`. Install a compatible LAMMPS or adjust the configuration/local link. Avoid committing unintended machine-specific link changes. Local launchers use `mpirun` synchronously.
 
-```bash
-./executables/lmp_mpi -h
-```
+### Jakar
 
-The local launcher generates `runc.sh` and runs each simulation synchronously using `mpirun`.
-
-### Jakar (UTEP HPC)
-
-The validated installation uses LAMMPS `stable_30Sep2026_update1`, GCC 12.2.0, Open MPI 4.1.5, and FFTW 3.3.10. The executable configured in the repository is:
-
-```text
-/work/$USER/software/install/lammps-30Sep2026-gnu12-openmpi4/bin/lmp
-```
-
-This installation is external to the repository and must already exist (or be installed and the configuration adjusted). The following external environment script is sourced by each generated SLURM job. Create or adapt `/work/$USER/software/lammps_env.sh` to match the installation:
+The validated installation uses LAMMPS `stable_30Sep2026_update1`, GCC 12.2.0, Open MPI 4.1.5 and FFTW 3.3.10. It is external to the repository. Each generated job sources `/work/$USER/software/lammps_env.sh`:
 
 ```bash
 #!/bin/bash
@@ -108,257 +70,211 @@ export OMPI_MCA_pml=ob1
 export OMPI_MCA_btl=self,vader,tcp
 ```
 
-The explicit MPI transport settings resolved hangs observed with the default transport. Single-node MPI has been validated; multi-node execution has not.
+The explicit MPI transport resolved hangs observed with the default transport. Single-node MPI is validated; multi-node execution is not.
 
-The Jakar LAMMPS launcher defaults are:
+| Launcher option | Default |
+|---|---|
+| account | jakar_partner_physj |
+| qos | jakar_medium_physj |
+| partition | medium |
+| nproc | 4 |
+| mem | 8G |
+| time | 06:00:00 |
+| job_name | NiTi |
 
-| Option | Default |
-| --- | --- |
-| `account` | `jakar_partner_physj` |
-| `qos` | `jakar_medium_physj` |
-| `partition` | `medium` |
-| `nproc` | 4 |
-| `mem` | `8G` (per job/node) |
-| `time` | `06:00:00` |
-| `job_name` | `NiTi` |
+These are project-specific settings. Override through `sbatch_options_dict`; the launcher supports 1–40 ranks on one node. SLURM controls concurrency.
 
-These are project-specific defaults, not universal Jakar settings. Override them through `sbatch_options_dict` in `new_experiment.py` as needed. The launcher requests one node, one CPU per MPI rank, and supports 1–40 ranks per simulation. The experiment's explicit `nproc` overrides the launcher default.
-
-For simulation generation on Jakar, a sparse checkout is optional:
+Optional sparse checkout:
 
 ```bash
-mkdir -p /work/$USER/niti_defects
 cd /work/$USER/niti_defects
 git clone --depth 1 --filter=blob:none --sparse https://github.com/jamunozlab/NiTi-defect-thermodynamics.git
 cd NiTi-defect-thermodynamics
 git sparse-checkout set utils executables simulations experiments
+# Include analysis files when needed:
+git sparse-checkout add models dataframes
 ```
 
-Use `git sparse-checkout add models dataframes` or disable sparse checkout if additional analysis files are needed. For Git pushes, SSH authentication can be used with an authorized GitHub key:
+For an existing checkout, use `git pull --ff-only origin main`. Authorized SSH users may set the remote to `git@github.com:jamunozlab/NiTi-defect-thermodynamics.git`.
 
-```bash
-ssh -T git@github.com
-git remote set-url origin git@github.com:jamunozlab/NiTi-defect-thermodynamics.git
-```
-
-### Verify configuration on either platform
+Verify configuration:
 
 ```bash
 python - <<'PY'
 from utils.config import backend, home_path, lammps_executable_path
-print('Backend:', backend)
-print('Repository:', home_path)
-print('Executable:', lammps_executable_path)
-print('Executable exists:', lammps_executable_path.is_file())
+print(backend, home_path, lammps_executable_path)
+print(lammps_executable_path.is_file())
 PY
 ```
 
 ## 1. Generate and run an experiment
 
-Simulation defaults are defined in `utils/default_dictionaries.py`.
+Edit the scientific section of `new_experiment.py` between the script markers. Each call to `new_simulation_from_default` generates a numbered directory; the experiment manifest lists its simulation IDs.
 
 | Parameter | Meaning |
-| --- | --- |
-| `temperature` | Target temperature (K) |
-| `timestep` | Integration timestep (ps); current input generator writes 0.005 ps |
-| `ntimesteps` | Number of MD steps |
-| `logstep` | Thermodynamic output interval |
-| `tdamp` | Thermostat damping time (ps) |
-| `system_size` | Number of B2 cubic cells per box edge |
-| `lattice_parameter` | Cubic B2 lattice parameter (Å) |
-| `atom_type_to_reduce` | Species converted to the other species (1 = Ni, 2 = Ti) |
-| `reduction_percentage` | Fraction of all sites converted (0–1) |
-| `defect_percentage` | Percentage of each current species converted to the other species (0–100) |
-| `atom_type_to_remove` | Species selected for vacancies (1 = Ni, 2 = Ti) |
-| `vacancy_percentage` | Percentage of the selected species removed (0–100) |
-| `random_seed` | Random seed for reproducibility |
+|---|---|
+| temperature | Target temperature (K) |
+| timestep | Integration timestep (ps); current input generator writes 0.005 ps |
+| ntimesteps | Number of MD steps |
+| logstep | Thermodynamic output interval |
+| tdamp | Thermostat damping time (ps) |
+| system_size | B2 cubic cells per box edge |
+| lattice_parameter | Cubic lattice parameter (Å) |
+| atom_type_to_reduce | Species converted (1 Ni, 2 Ti) |
+| reduction_percentage | Fraction of all sites converted (0–1) |
+| defect_percentage | Percentage of each current species converted (0–100) |
+| atom_type_to_remove | Species selected for vacancies |
+| vacancy_percentage | Percentage of selected species removed (0–100) |
+| random_seed | Reproducible random seed |
 
-B2 has two sites per cubic cell at `(0, 0, 0)` and `(1/2, 1/2, 1/2)`. Structure generation applies composition changes, antisite assignments, and vacancy removal in that order. Integer truncation determines the actual defect counts. Check final atom counts in `atoms_positions.data`; removing atoms changes the atomic fraction relative to the nominal pre-vacancy composition. At off-stoichiometric compositions, complementary antisite generation can also change the composition and undo some constitutional antisites.
-
-Edit the scientific section between `#### SCRIPT SHOULD BE BELOW ####` and `#### SCRIPT SHOULD BE ABOVE ####` in `new_experiment.py`. For example:
-
-```python
-experiment_description = (
-    "Pristine B2 NiTi lattice-parameter sweep\n"
-    "Temperature: 400 K\n"
-    "Lattice parameters: 2.81 to 3.20 Angstrom\n"
-)
-
-lattice_parameters = [round(2.81 + 0.01 * i, 2) for i in range(40)]
-
-for lattice_parameter in lattice_parameters:
-    sim_params_dict = {
-        "temperature": 400,
-        "lattice_parameter": lattice_parameter,
-    }
-    sbatch_options_dict = {"nproc": 4}
-
-    simulation_id = new_simulation_from_default(
-        default_input_dictionary,
-        simulations_path,
-        executables_path,
-        executable,
-        sim_params_dict,
-        sbatch_options_dict,
-        other_files=other_files,
-        submit_job=submit_job,
-    )
-    simulation_ids.append(simulation_id)
-
-experiment_id = find_next_available_file("experiment", experiments_path)
-```
-
-From the repository root, generate directories without execution:
+The B2 basis is `(0,0,0)` and `(1/2,1/2,1/2)`. The legacy generator applies composition changes, antisite assignments and vacancy removal in order. Integer truncation determines actual counts. Legacy `defect_percentage` can change composition and undo constitutional antisites off stoichiometry; use the plex's explicit occupation construction for exact complementary pairs. Vacancies change the atomic fraction relative to the nominal pre-vacancy composition.
 
 ```bash
-python new_experiment.py lammps --test
+python new_experiment.py lammps --test  # Generate only
+python new_experiment.py lammps         # Generate NEW directories and execute/submit
 ```
 
-To generate **new** directories and execute or submit simulations:
+For an existing directory, run `bash simulations/simulationXXXXXX/runc.sh` on macOS or `(cd simulations/simulationXXXXXX && sbatch runc.sbatch)` on Jakar. Replace the placeholder with the actual ID. Do not rerun in archived directories without first preserving old output: reruns can overwrite data or conflict with existing archives.
+
+## 2. UTEP-plex: complementary antisites
+
+`new_experiment_plex.py` uses the same simulation utilities and writes a manifest for each independent EOS experiment. Each manifest is created before generation and updated after each simulation is generated, before execution/submission. A partially generated manifest is therefore possible after an interruption.
+
+| Dimension | Production grid |
+|---|---|
+| Ni atomic percent | 49, 49.5, 50, 50.5, 51, 51.5, 52 |
+| Temperature (K) | 200, 300, 400, 500, 600 |
+| Seeds | 12345, 12346, 12347 |
+| Lattice parameter (Å) | 2.94–3.06, increment 0.01 |
+| Supercell | 20 × 20 × 20; 16,000 atoms |
+| Complementary antisites | 160 pairs; 320 atoms |
+| Vacancies | None |
+
+The full grid comprises 105 experiments and 1,365 simulations. With N sites and Ni fraction x, let d = round(N(x − 0.5)) and p = round(0.01 N). The Ni-on-Ti population is max(d,0)+p; the Ti-on-Ni population is max(−d,0)+p. The complementary pair fraction is 1% of all sites, equivalent to 2% complementary antisite atoms. Pairs are complementary in species count, not necessarily spatially adjacent. The algorithm selects correctly occupied sites without undoing constitutional defects, asserts the exact populations, and reuses the same occupations across all 13 volumes for a given composition, temperature and seed. The explicit `atom_types` and complementary-defect metadata are saved with simulation parameters. The legacy `defect_percentage` is zero for these explicit configurations; it does not describe their actual antisite population.
 
 ```bash
-python new_experiment.py lammps
+python new_experiment_plex.py lammps --plan
+python new_experiment_plex.py lammps -t --compositions 51 --temperatures 400 --seeds 12347
+python new_experiment_plex.py lammps --nproc 4
 ```
 
-On macOS, simulations execute sequentially with MPI. On Jakar, each simulation is submitted asynchronously with `sbatch`; SLURM controls scheduling and concurrency. Automatic submission through the experiment driver is implemented but has not yet been validated in a production run.
+The last command submits the full grid on Jakar; use `--compositions`, `--temperatures`, and `--seeds` to select subsets of the supported grid. Generation-only runs create new IDs; they are not reused by a subsequent production invocation. Check scheduler limits and quotas before submission. The 200 K grid is retained for comparison; B2 stability at low temperature is not assumed.
 
-Each simulation directory contains `inputc`, `atoms_positions.data`, `simulation_parameters.json`, executable and potential symlinks, and `runc.sh` (macOS) or `runc.sbatch` (Jakar). The experiment manifest `experiments/experimentXXXXXX` lists its simulation IDs.
-
-To execute an already generated configuration without creating another experiment:
+## 3. Monitor calculations
 
 ```bash
-# macOS (runs in foreground)
-bash simulations/simulationXXXXXX/runc.sh
-
-# Jakar
-(cd simulations/simulationXXXXXX && sbatch runc.sbatch)
-```
-
-Replace `XXXXXX` with the actual ID. These commands launch the full configured simulation, not a short test. Running again in an existing directory can overwrite outputs.
-
-### Monitor calculations
-
-```bash
-tail -f simulations/simulationXXXXXX/output.txt
-```
-
-On Jakar:
-
-```bash
-squeue -u "$USER"
+squeue -u "$USER" -h -o "%T" | sort | uniq -c
+squeue -u "$USER" -t PD -h -o "%r" | sort | uniq -c
 sacct -j JOBID --format=JobID,State,Elapsed,AllocCPUS,TotalCPU,MaxRSS,ExitCode
+qta_w
+du -sh simulations experiments
 ```
 
-Replace `JOBID` with the submitted job ID. Check `slurm_JOBID.out`, `slurm_JOBID.err`, `output.txt`, and `log.lammps` for diagnostics. Output may be buffered; trajectory files can provide an independent indication of progress. Confirm completion using SLURM state `COMPLETED`, exit code `0:0`, and the LAMMPS `All done` message.
+Check `output.txt`, `log.lammps`, and SLURM logs. Confirm completion using scheduler state `COMPLETED`, exit code `0:0`, and LAMMPS completion markers. A pending reason of `QOSGrpCpuLimit` indicates a group CPU limit, not a failed simulation. The current protocol writes 41 trajectory snapshots for a complete 20,000-step run (100 ps), approximately 1 MB each for the pilot systems.
 
-## 2. Extract thermodynamic data (ETL)
-
-After running an experiment:
+## 4. Extract and optionally compress raw output
 
 ```bash
-python etl_experiment_lammps.py experiment000011
-python etl_experiment_lammps.py experiment000011 --verbose
+python etl_experiment_lammps.py experiment000011 -v
+python etl_experiment_lammps.py experiment000011 --gzip -v
+python etl_experiment_lammps.py experiment000011 experiment000012 --gzip
 ```
 
-The ETL code reads the thermodynamic table associated with the **last LAMMPS `run`**, not the preceding minimization, and writes `simulations/simulationXXXXXX/thermo.npz`.
+The ETL parser reads the last production `run` thermo table, excluding minimization, from `log.lammps` or `log.lammps.gz`. It writes and verifies a temporary compressed NumPy archive before replacing `thermo.npz`.
 
 | Array | Quantity | Units |
-| --- | --- | --- |
-| `Step` | Timestep index | dimensionless |
-| `Temp` | Temperature | K |
-| `TotEng` | Total energy of the simulation cell | eV |
-| `Press` | Pressure | bar |
+|---|---|---|
+| Step | Timestep index | dimensionless |
+| Temp | Temperature | K |
+| E_pair | Pair energy | eV |
+| E_mol | Molecular energy | eV |
+| TotEng | Total cell energy | eV |
+| Press | Pressure | bar |
+| PotEng | E_pair + E_mol | eV |
+| KinEng | TotEng − PotEng | eV |
 
-Missing or invalid logs are skipped with a warning. Re-running ETL overwrites existing archives for successfully processed simulations. Check that jobs have completed before analysis; a readable log is not proof of completion.
+The energy decomposition corresponds to the current atomic MEAM protocol; revisit it if additional energy terms are introduced.
 
-## 3. Fit a Birch–Murnaghan EOS
+With `--gzip`, the utility requires `All done`, a final `Total wall time:` line in `output.txt` (or its gzip equivalent), the expected final timestep from `simulation_parameters.json`, and finite thermo data. Without `--gzip`, ETL can extract partial runs; do not treat such NPZ files as completed data.
 
-`models/bm_eos.py` provides `LammpsExperiment`, which loads the thermodynamic archives and fits a third-order Birch–Murnaghan equation to mean total energy per atom versus volume per atom.
+After successful ETL, the compression utility compares decompressed contents against originals before removing them. Existing conflicting archives are rejected. Compression level 3 is used. The trajectory archive consolidates existing `dump.NiTi.*` files; it does not independently establish that every expected snapshot exists. SLURM logs are left untouched.
+
+| Raw file | Compressed form |
+|---|---|
+| dump.NiTi.* | trajectory.tar.gz |
+| log.lammps | log.lammps.gz |
+| output.txt | output.txt.gz |
+| minimized_structure.data | minimized_structure.data.gz |
+
+Keep `thermo.npz`, input, initial structure, parameters, manifests and launchers accessible. Repeated ETL can read compressed logs directly. Repeated `--gzip` passes are supported, but the reported archived count includes already archived simulations successfully processed again. Do not run concurrent ETL or rerun MD in the same simulation directory during archival.
+
+For the December 2026 Jakar production plex specifically (IDs are checkout-local):
+
+```bash
+python etl_experiment_lammps.py experiment{000003..000107} --gzip > etl_plex.log 2>&1
+```
+
+Incomplete/missing outputs are skipped with warnings; inspect warnings rather than assuming all are expected. Repeat after jobs finish. Use `>>` or a dated log name if previous ETL diagnostics should be preserved. The script does not consult SLURM or guarantee successful scheduler exit status. Reconcile scheduler results, manifests and archive contents before declaring a dataset complete.
+
+```bash
+grep -E 'ERROR|Traceback' etl_plex.log
+grep 'WARNING:' etl_plex.log | wc -l
+find simulations -name 'thermo.npz' | wc -l
+find simulations -name 'trajectory.tar.gz' | wc -l
+find simulations -type f -name 'dump.NiTi.*' | wc -l
+tar -tzf simulations/simulation000000/trajectory.tar.gz
+gzip -t simulations/simulation000000/log.lammps.gz
+```
+
+The long-term goal is to move verified raw archives to separate storage while keeping compact NPZ and DataFrame files accessible. Moving archives is a separate operation, not implemented by `--gzip`. Retain provenance and backups; compression is not a backup. Re-extraction requires access to the raw log.
+
+## 5. Fit a Birch–Murnaghan EOS
 
 ```python
 from models.bm_eos import LammpsExperiment
-
-experiment = LammpsExperiment("experiment000011", repo_root=".")
+experiment = LammpsExperiment('experiment000011', repo_root='.')
 fit = experiment.fit_birch_murnaghan(discard_fraction=0.5)
-print(fit["a0_A"], fit["B0_GPa"], fit["B0_prime"])
+print(fit['a0_A'], fit['B0_GPa'], fit['B0_prime'])
 experiment.plot_birch_murnaghan()
+experiment.plot('Temp')
+experiment.plot('TotEng')
+experiment.plot('Press')
 ```
 
-The default `discard_fraction=0.5` excludes the first half of the thermodynamic samples. The fit returns `E0_eV_per_atom`, `V0_A3_per_atom`, `a0_A`, `B0_eV_per_A3`, `B0_GPa`, `B0_prime`, fit parameters, and covariance.
+The default discard fraction excludes the first half of the thermo samples. The fit returns equilibrium-fit energy, volume, lattice parameter, modulus, pressure derivative, fit parameters and covariance. The current EOS normalization assumes `2 * system_size**3` atoms and must be generalized for vacancies. The finite-temperature mean internal-energy EOS is not a Helmholtz free-energy EOS; its minimum and curvature need not equal equilibrium volume and isothermal bulk modulus.
 
-**Current limitations:** The EOS normalization assumes cubic B2 supercells with exactly `2 * system_size**3` atoms. It must be generalized before analyzing vacancy-containing structures. The fit uses finite-temperature mean internal energy, not Helmholtz free energy; its fitted minimum and curvature are not necessarily the equilibrium volume and isothermal bulk modulus.
-
-## 4. Build and save an experiment-level DataFrame
-
-`build_dataframe.py` accepts one or more experiment manifests and saves one row per experiment. ETL must already have been performed.
+## 6. Build experiment-level DataFrames
 
 ```bash
 python build_dataframe.py --experiment experiment000011
-python build_dataframe.py --experiment experiment000011 experiment000010
-python build_dataframe.py \
-    --experiment experiment000011 experiment000010 \
-    --output_filename bm_selected.pkl \
-    --discard_fraction 0.5
+python build_dataframe.py --experiment experiment000011 experiment000010 --output_filename bm_selected.pkl --discard_fraction 0.5
 ```
 
-Default outputs are `dataframes/dataframe000011.pkl` for a single experiment and `dataframes/bm_experiments.pkl` for multiple experiments.
-
-| Column | Description |
-| --- | --- |
-| `experiment` | Manifest name |
-| `n_simulations`, `simulation_ids` | Number and IDs of simulations |
-| `temperature_K` | Target temperature, if consistent |
-| `x_Ni` | Ni atomic fraction from structure files, if consistent |
-| `defect_type` | Currently `unknown` |
-| `defect_concentration_percent` | Currently missing (`NaN`) |
-| `E0_eV_per_atom`, `V0_A3_per_atom`, `a0_A` | Fitted EOS parameters |
-| `B0_eV_per_A3`, `B0_GPa`, `B0_prime` | Fitted modulus and pressure derivative |
-| `discard_fraction` | Initial fraction discarded |
-| `fit_status`, `fit_error` | Fit status and diagnostic message |
-
-Failed fits are recorded rather than silently dropped. The builder does not rerun LAMMPS or perform ETL. Nominal defect parameters are saved in `simulation_parameters.json`, but the DataFrame builder does not yet incorporate them. Composition alone cannot identify antisite populations.
+ETL must already have been performed. Default outputs are `dataframes/dataframe000011.pkl` for a single experiment and `dataframes/bm_experiments.pkl` for multiple experiments. The builder records experiment and simulation IDs, temperature, Ni fraction, EOS parameters, discard fraction, fit status and fit errors. Failed fits are recorded rather than silently dropped.
 
 ```python
 import pandas as pd
-
-df = pd.read_pickle("dataframes/bm_experiments.pkl")
-print(df[["experiment", "temperature_K", "x_Ni", "a0_A", "B0_GPa", "fit_status"]])
+df = pd.read_pickle('dataframes/bm_experiments.pkl')
+print(df[['experiment', 'temperature_K', 'x_Ni', 'a0_A', 'B0_GPa', 'fit_status']])
 ```
 
-Only load pickle files from trusted sources.
+Only load trusted pickle files. The intended architecture separates raw output, per-simulation NPZ data and experiment-level DataFrames. The existing documented analysis interface loads NPZ files through `LammpsExperiment`; the DataFrame builder produces the pickle summaries. Verify the current analysis implementation before moving raw files or assuming that every analysis can run from a pickle alone. Defect type/concentration columns in the existing builder are not yet populated reliably. Extend the builder to preserve seed, constitutional and complementary antisite populations before comparing plex datasets. Composition alone cannot identify antisite populations.
 
-## 5. Inspect thermodynamic time series
+## Validation and performance (December 2026)
 
-```python
-from models.bm_eos import LammpsExperiment
+Cross-platform integration commit `e3caa4f` was tested with 13 Ni52Ti48 configurations at 600 K on both platforms. Initial and step-500 thermodynamic values agreed to reported precision for the 3.00 Å configuration; this is not full trajectory or bitwise reproducibility validation.
 
-experiment = LammpsExperiment("experiment000011", repo_root=".")
-experiment.plot("Temp")
-experiment.plot("TotEng")
-experiment.plot("Press")
-```
+Two Jakar pilot jobs at 300 K, 20³ cells, 160 constitutional Ni antisites, 3.00 Å and four MPI ranks completed 20,000 steps with zero dangerous neighbor builds:
 
-`plot()` accepts `simulation_ids` (a string or list) and an existing Matplotlib `ax`. The repository also includes `UTEP_LAMMPS_experiment_analysis.ipynb`.
+| Job | Ti vacancies | Atoms | Elapsed | Exit code |
+|---|---:|---:|---|---|
+| 503708 | 0 | 16000 | 00:46:07 | 0:0 |
+| 503709 | 1 | 15999 | 00:46:04 | 0:0 |
 
-## Cross-platform validation (December 2026)
+The pilot ETL produced 41 records and a 3.3 KB NPZ for simulation000000, with a 17 MB trajectory archive and approximately 18 MB total directory size. Repeat ETL from the compressed log succeeded. The seven other pilot configurations were never submitted.
 
-The cross-platform utilities were integrated in commit `e3caa4f`. Dry runs generated 13 Ni52Ti48 configurations at 600 K, with lattice parameters 2.94–3.06 Å, on both platforms. Generated launchers were tested on both machines using the 3.00 Å configuration and two MPI ranks. Initial thermodynamic values and step-500 values matched to the reported precision. The Mac run was intentionally stopped after entering MD; the Jakar run (503718) was still progressing at the time of this update. This is not a claim of bitwise reproducibility or full trajectory agreement.
+The first production plex submitted 1,365 simulations. A December 7 ETL pass processed 547 production simulations and skipped 818, producing 549 NPZ files and 549 trajectory archives including the two pilots. The subsequent log search reported no ERROR or Traceback matches; 738 jobs were pending and 40 running. Final completion has not yet been verified. Work quota usage fell from 19.6 GB and 54,731 filesystem objects to 13.71 GB and 40,219 objects between measurements, despite ongoing MD output. These are net changes, not controlled compression benchmarks.
 
-Two earlier Jakar pilot calculations used a separate validation launcher with the same scientific input-generation routines and MEAM environment. Both completed 20,000 MD steps at 300 K (100 ps), with a 20 × 20 × 20 B2 supercell, 160 constitutional Ni antisites, lattice parameter 3.00 Å, and four MPI ranks.
+## Generated data and reproducibility
 
-| SLURM job | Ti vacancies | Atoms | Elapsed | CPU time | Exit code |
-| --- | ---: | ---: | --- | --- | --- |
-| 503708 | 0 | 16000 | 00:46:07 | 03:02:43 | 0:0 |
-| 503709 | 1 | 15999 | 00:46:04 | 03:02:31 | 0:0 |
-
-Both reported `All done` and zero dangerous neighbor builds. CPU utilization was approximately 99% of allocated CPU time. These are preliminary performance measurements, not a scaling benchmark. For ensembles of independent simulations, compare CPU cost `nproc × wall time` as well as wall time when selecting MPI rank counts.
-
-## Troubleshooting and generated data
-
-If imports fail, activate the appropriate Conda or virtual environment and install missing dependencies. Check syntax without execution using `python -m py_compile script.py`; use `--help` for supported command-line arguments.
-
-Simulation directories, experiment manifests, and thermodynamic archives are generated data. Git ignores generated simulation and experiment contents while retaining `.gitkeep` placeholders. Check `git status` and `.gitignore` before committing generated DataFrames or changing executable symlinks. MEAM potential files are tracked; LAMMPS itself is not bundled.
-
-Simulation and experiment IDs are local to each checkout. Preserve machine provenance and resolve ID collisions when consolidating datasets. Do not overwrite one machine's results with another's identically named directories.
-
-Monitor storage and file-count quotas on Jakar. The current input writes a separate trajectory snapshot every 500 steps (41 snapshots for a complete 20,000-step run), each approximately 1 MB for the 16,000-atom pilot systems. Large ensembles may require a revised trajectory-retention policy. The scientific MD protocol and dump settings are currently unchanged.
+Simulation and experiment IDs are local to each checkout. Preserve machine provenance and resolve collisions when consolidating results. Git ignores generated simulation and experiment contents while retaining placeholders; inspect `.gitignore` and `git status` before committing generated DataFrames or symlink changes. Potential files are tracked; LAMMPS itself is not bundled. Monitor both byte and file-count quotas. Preserve manifests, parameters, seeds, initial structures, software versions and verified raw archives. The current scientific protocol and snapshot frequency are unchanged by compression.
