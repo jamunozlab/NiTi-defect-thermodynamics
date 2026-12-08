@@ -12,7 +12,7 @@ from utils.write_input_from_default import generate_atom_type_array, reduce_conc
 import utils.default_dictionaries as defaults
 
 
-def make_atom_types(system_size, ni_percent, seed):
+def make_atom_types(system_size, ni_percent, seed, pair_fraction=0.01):
     n = 2 * system_size**3
     delta = round(n * (ni_percent - 50) / 100)
     species = 2 if delta >= 0 else 1
@@ -26,7 +26,7 @@ def make_atom_types(system_size, ni_percent, seed):
         # Select only correctly occupied sites; never undo constitutional defects.
         ni_sites = np.flatnonzero((np.arange(n) % 2 == 0) & (atoms == 1))
         ti_sites = np.flatnonzero((np.arange(n) % 2 == 1) & (atoms == 2))
-        pairs = round(0.01 * n)
+        pairs = round(pair_fraction * n)
         atoms[np.random.choice(ni_sites, pairs, replace=False)] = 2
         atoms[np.random.choice(ti_sites, pairs, replace=False)] = 1
     finally:
@@ -46,7 +46,16 @@ def main():
     parser.add_argument('--temperatures', nargs='+', type=int, default=[200,300,400,500,600])
     parser.add_argument('--seeds', nargs='+', type=int, default=[12345,12346,12347])
     parser.add_argument('--plan', action='store_true', help='Print counts without writing anything')
+    parser.add_argument(
+        '--antisite-pairs',
+        type=float,
+        default=1.0,
+        help='Additional antisite pairs as percentage of total lattice sites'
+    )
     args = parser.parse_args()
+    if not 0 <= args.antisite_pairs <= 48:
+        parser.error('Antisite pair percentage must be between 0 and 48')
+    pair_fraction = args.antisite_pairs / 100
     if not 1 <= args.nproc <= 40:
         parser.error('nproc must be 1–40')
     for values, allowed in [(args.compositions,[49,49.5,50,50.5,51,51.5,52]),(args.temperatures,[200,300,400,500,600]),(args.seeds,[12345,12346,12347])]:
@@ -55,11 +64,13 @@ def main():
     grid = list(product(args.compositions,args.temperatures,args.seeds))
     lattice = [i/100 for i in range(294,307)]
     print(f'{len(grid)} experiments, {len(grid)*len(lattice)} simulations; backend={backend}; ranks={args.nproc}')
+    print(f'Additional antisite pairs: {args.antisite_pairs:g}%')
+    print(f'Additional antisite atoms: {2*args.antisite_pairs:g}%')
     if args.plan:
         return
     default = getattr(defaults,args.default_input_dictionary_name)
     for x, temp, seed in grid:
-        atoms, delta, species, reduction, pairs = make_atom_types(20,x,seed)
+        atoms, delta, species, reduction, pairs = make_atom_types(20,x,seed,pair_fraction)
         n = len(atoms)
         experiment_id = find_next_available_file('experiment', experiments_path)
         manifest = Path(experiments_path)/experiment_id
@@ -78,8 +89,8 @@ def main():
             f'Constitutional antisite fraction: {100*abs(delta)/n:.2f}%',
             f'Complementary antisite pairs: {pairs}',
             f'Complementary antisite atoms: {2*pairs}',
-            'Complementary antisite pair fraction: 1.00%',
-            'Complementary antisite atom fraction: 2.00%',
+            f'Complementary antisite pair fraction: {100*pairs/n:.2f}%',
+            f'Complementary antisite atom fraction: {200*pairs/n:.2f}%',
             f'Total Ni antisites: {max(delta,0)+pairs}',
             f'Total Ti antisites: {max(-delta,0)+pairs}',
             'No vacancies', f'Random seed: {seed}',
@@ -95,8 +106,8 @@ def main():
                           defect_percentage=0.0, vacancy_percentage=0.0,
                           atom_type_to_remove=1, random_seed=seed,
                           atom_types=atoms, complementary_antisite_pairs=pairs,
-                          complementary_antisite_pair_fraction=0.01,
-                          complementary_antisite_atom_fraction=0.02)
+                          complementary_antisite_pair_fraction=pairs/n,
+                          complementary_antisite_atom_fraction=2*pairs/n)
             sim = new_simulation_from_default(default, simulations_path, executables_path,
                     executable, params, {'nproc':args.nproc}, other_files=other_files,
                     submit_job=False)
