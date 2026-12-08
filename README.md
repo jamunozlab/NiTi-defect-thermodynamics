@@ -4,6 +4,10 @@ A lightweight, reproducible workflow for molecular-dynamics simulations of B2 Ni
 
 The experiment defines what to calculate, configuration defines where to calculate it, and utilities define how to execute it. Raw simulation output is retained separately from the compact data used for analysis.
 
+## Research datasets
+
+The computational datasets associated with this repository are publicly available through our Zenodo community: [Thermodynamics of Point Defects in NiTi](https://zenodo.org/communities/niti-defect-thermodynamics)
+
 ## Workflow
 
 1. Generate atomic configurations, inputs and experiment manifests.
