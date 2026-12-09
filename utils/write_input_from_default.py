@@ -244,7 +244,9 @@ def write_input_from_default(default, simulation_path, **kwargs):
     total_atoms = 2 * system_size**3
     atom_types = simulation_parameters_dictionary.get("atom_types")
 
-    vacancy_indices = None
+    vacancy_indices = simulation_parameters_dictionary.get(
+    "vacancy_indices"
+)
     if atom_types is None:
         # Restore NumPy's random state afterwards to avoid affecting other code.
         previous_random_state = np.random.get_state()
