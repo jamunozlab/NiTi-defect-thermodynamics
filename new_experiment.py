@@ -41,86 +41,116 @@ if __name__ == "__main__":
 
     #### SCRIPT SHOULD BE BELOW ####
 
-    # Birch-Murnaghan equation-of-state experiment.
-    # Off-stoichiometric B2 Ni52Ti48.
+    from new_experiment_plex import make_atom_types
+
+    # Timestep convergence experiment.
+    # Equiatomic B2 NiTi with 0%, 1%, and 2%
+    # complementary antisite pairs.
 
     system_size = 20
     temperature = 600
     random_seed = 12347
-    nproc = 2
+    lattice_parameter = 3.00
+    nproc = 12
 
-    ni_fraction = 0.52
+    # CHANGE THIS VALUE FOR EACH EXPERIMENT:
+    # 0.0050, 0.0025, 0.0010, 0.0005 ps
 
-    lattice_parameters = [
-        i / 100.0 for i in range(294, 307)
-    ]
+    timestep = 0.001
+
+    simulation_time = 100.0  # ps
+    thermo_interval = 0.1   # ps
+    tdamp = 0.5            # ps
+    dump_interval = 2.5      # ps
+
+    ntimesteps = round(simulation_time / timestep)
+    logstep = round(thermo_interval / timestep)
+    dumpstep = round(dump_interval / timestep)
+
+    antisite_pair_percentages = [0.0, 1.0, 2.0]
 
     total_atoms = 2 * system_size**3
-
-    n_ni = round(ni_fraction * total_atoms)
-    n_ti = total_atoms - n_ni
-
-    n_constitutional_antisites = (
-        n_ni - total_atoms // 2
-    )
-
-    atom_type_to_reduce = 2
-
-    reduction_percentage = (
-        n_constitutional_antisites + 0.5
-    ) / total_atoms
-
-    assert len(lattice_parameters) == 13
-    assert n_ni + n_ti == total_atoms
-    assert n_ni == 8320
-    assert n_ti == 7680
-    assert n_constitutional_antisites == 320
-    assert int(
-        total_atoms * reduction_percentage
-    ) == n_constitutional_antisites
+    n_ni = total_atoms // 2
+    n_ti = total_atoms // 2
 
     experiment_description = (
-        "NiTi LAMMPS Birch-Murnaghan EOS experiment\n"
-        "Purpose: Energy-volume and pressure-volume analysis\n"
-        "Structure: B2 NiTi with constitutional Ni antisites\n"
-        "Composition: Ni52Ti48\n"
+        f"Trajectory dump interval: {dump_interval} ps\n"
+        f"Trajectory dump interval in steps: {dumpstep}\n"
+        "NiTi LAMMPS timestep convergence experiment\n"
+        "Purpose: Investigate temperature control and "
+        "numerical stability\n"
+        "Structure: B2 NiTi with complementary antisites\n"
+        "Composition: Ni50Ti50\n"
         f"Temperature: {temperature} K\n"
+        f"Lattice parameter: {lattice_parameter:.2f} Angstrom\n"
         f"System size: {system_size} x "
         f"{system_size} x {system_size}\n"
         f"Total atoms: {total_atoms}\n"
         f"Ni atoms: {n_ni}\n"
         f"Ti atoms: {n_ti}\n"
         "Boundary conditions: Periodic\n"
-        "Lattice parameters (Angstrom): "
-        + ", ".join(f"{a:.2f}" for a in lattice_parameters)
+        "Complementary antisite pair percentages: "
+        + ", ".join(
+            f"{p:g}" for p in antisite_pair_percentages
+        )
         + "\n"
-        "Lattice parameter increment: 0.01 Angstrom\n"
-        f"Constitutional Ni antisites: "
-        f"{n_constitutional_antisites}\n"
-        "Constitutional Ti antisites: 0\n"
-        f"Constitutional antisite fraction: "
-        f"{100 * n_constitutional_antisites / total_atoms:.2f}%\n"
-        "No complementary antisites\n"
+        "No constitutional antisites\n"
         "No vacancies\n"
+        f"Timestep: {timestep} ps\n"
+        f"Number of timesteps: {ntimesteps}\n"
+        f"Simulation duration: {simulation_time} ps\n"
+        f"Thermostat damping: {tdamp} ps\n"
+        f"Thermo interval: {thermo_interval} ps\n"
+        f"Thermo interval in steps: {logstep}\n"
         f"Random seed: {random_seed}\n"
         f"MPI processes per simulation: {nproc}\n"
         f"Default input dictionary: "
         f"{args.default_input_dictionary_name}\n"
-        f"Number of simulations: {len(lattice_parameters)}\n"
+        f"Number of simulations: "
+        f"{len(antisite_pair_percentages)}\n"
     )
 
-    for lattice_parameter in lattice_parameters:
+    for pair_percentage in antisite_pair_percentages:
+
+        (
+            atom_types,
+            delta,
+            atom_type_to_reduce,
+            reduction_percentage,
+            n_pairs,
+        ) = make_atom_types(
+            system_size=system_size,
+            ni_percent=50.0,
+            seed=random_seed,
+            pair_fraction=pair_percentage / 100.0,
+        )
+
+        assert delta == 0
+        assert len(atom_types) == total_atoms
+        assert n_pairs == round(
+            total_atoms * pair_percentage / 100.0
+        )
 
         sim_params_dict = {
             "temperature": temperature,
             "lattice_parameter": lattice_parameter,
             "system_size": system_size,
+            "timestep": timestep,
+            "ntimesteps": ntimesteps,
+            "logstep": logstep,
+            "tdamp": tdamp,
             "atom_type_to_reduce": atom_type_to_reduce,
             "reduction_percentage": reduction_percentage,
             "defect_percentage": 0.0,
             "atom_type_to_remove": 1,
             "vacancy_percentage": 0.0,
             "random_seed": random_seed,
+            "atom_types": atom_types,
+            "complementary_antisite_pairs": n_pairs,
+            "complementary_antisite_pair_fraction":
+                n_pairs / total_atoms,
+            "complementary_antisite_atom_fraction":
+                2 * n_pairs / total_atoms,
         }
 
         sbatch_options_dict = {
@@ -128,13 +158,14 @@ if __name__ == "__main__":
         }
 
         print(
-            f"Creating Ni52Ti48 simulation: "
+            f"Creating Ni50Ti50 simulation: "
             f"T = {temperature} K, "
             f"a = {lattice_parameter:.2f} Angstrom, "
-            f"N = {total_atoms}, "
-            f"Ni = {n_ni}, "
-            f"Ti = {n_ti}, "
-            f"Ni antisites = {n_constitutional_antisites}, "
+            f"dt = {1000 * timestep:g} fs, "
+            f"steps = {ntimesteps}, "
+            f"complementary pairs = {pair_percentage:g}%, "
+            f"Ni antisites = {n_pairs}, "
+            f"Ti antisites = {n_pairs}, "
             f"seed = {random_seed}"
         )
 
@@ -151,7 +182,9 @@ if __name__ == "__main__":
 
         simulation_ids.append(simulation_id)
 
-    assert len(simulation_ids) == len(lattice_parameters)
+    assert len(simulation_ids) == len(
+        antisite_pair_percentages
+    )
 
     experiment_id = find_next_available_file(
         "experiment", experiments_path
