@@ -22,3 +22,4 @@ output.txt
 
 # Generated analysis results
 dataframes/*_vacancy_energies.csv
+/diego_dat/
