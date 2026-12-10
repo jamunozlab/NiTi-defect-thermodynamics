@@ -49,6 +49,8 @@ def generate_input_lines(param_dict):
     tdamp = param_dict["tdamp"]
     logstep = param_dict["logstep"]
     random_seed = param_dict["random_seed"]
+    timestep = param_dict["timestep"]
+    dumpstep = param_dict["dumpstep"]
 
     input_text = f"""units         metal
 dimension     3
@@ -67,12 +69,12 @@ mass 2 47.880
 ############################ EQUILIBRATION ############################
 
 reset_timestep 0
-timestep 0.005
+timestep      {timestep}
 
 minimize 1e-6 1e-8 10000 100000
 write_data minimized_structure.data
 
-dump 4a all custom 500 dump.NiTi.* id type x y z fx fy fz
+dump 4a all custom {dumpstep} dump.NiTi.* id type x y z fx fy fz
 dump_modify 4a pbc yes sort id
 
 ############################ MD ######################################
