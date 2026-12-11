@@ -58,7 +58,7 @@ def main():
             if comp is None: raise ValueError(f'Not a formation experiment: {name}')
             expected = 6 if number in range(38,41) or number in range(59,65) else 9
         else:
-            m = re.search(r'^Composition: (Ni[\d.]+Ti[\d.]+)\s*$', content, re.M)
+            m = re.search(r'^Composition: (Ni[\d.]+Ti[\d.]+)(?: \(before vacancies\))?[ \t]*$', content, re.M)
             if not m: raise ValueError(f'Missing composition: {name}')
             comp = m[1].replace('.', 'p')
             expected = 13
