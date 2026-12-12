@@ -1,0 +1,119 @@
+
+# ============================================================
+# HELD / BvK+ molecular dynamics
+# Pristine B2 NiTi
+# 400 K, a = 3.01 Angstrom
+# ============================================================
+
+# ---------------- Simulation parameters ----------------
+
+variable        a equal 3.01
+variable        ncells equal 10
+variable        temperature equal 400.0
+variable        seed equal 492845
+variable        dt equal 0.005
+
+variable        equil_steps equal 20000
+variable        prod_steps equal 2000000
+variable        dump_every equal 2000
+
+# ---------------- Initialization ----------------
+
+units           metal
+dimension       3
+boundary        p p p
+atom_style      atomic
+
+# ---------------- Ideal B2 structure ----------------
+
+lattice         sc ${a}
+
+region          simulation_box block &
+                0 ${ncells} &
+                0 ${ncells} &
+                0 ${ncells} units lattice
+
+create_box      2 simulation_box
+
+# Sublattice A: Ni
+# Atom IDs 1-1000
+
+create_atoms    1 box
+
+# Sublattice B: Ti
+# Atom IDs 1001-2000
+
+lattice         sc ${a} origin 0.5 0.5 0.5
+
+create_atoms    2 box
+
+mass            1 58.6934
+mass            2 47.867
+
+# ---------------- Interatomic potential ----------------
+
+pair_style      meam
+
+pair_coeff      * * NiTi.library.meam Ni Ti NiTi.meam Ni Ti
+
+neighbor        2.0 bin
+neigh_modify    delay 0 every 1 check yes
+
+# ---------------- Output settings ----------------
+
+timestep        ${dt}
+
+thermo          1000
+
+thermo_style    custom step atoms temp pe ke etotal &
+                press vol lx ly lz pxx pyy pzz
+
+thermo_modify   flush yes
+
+# ---------------- Save ideal reference lattice ----------------
+
+write_data      atoms_positions.data
+
+write_dump      all custom ideal_lattice.dump &
+                id type x y z &
+                modify sort id format float %.16g
+
+# ---------------- Energy minimization ----------------
+
+min_style       cg
+
+minimize        1.0e-12 1.0e-12 10000 100000
+
+# ---------------- Initialize velocities ----------------
+
+reset_timestep  0
+
+velocity        all create ${temperature} ${seed} &
+                mom yes rot no dist gaussian
+
+# ---------------- Thermal equilibration ----------------
+
+fix             thermostat all nvt &
+                temp ${temperature} ${temperature} 0.1
+
+run             ${equil_steps}
+
+# ---------------- Production run ----------------
+
+reset_timestep  0
+
+dump            held all custom ${dump_every} &
+                trajectory/dump.NiTi_B2_3.01_400K.* &
+                id type x y z fx fy fz
+
+dump_modify     held sort id format float %.16g
+
+run             ${prod_steps}
+
+# ---------------- Final output ----------------
+
+undump          held
+unfix           thermostat
+
+write_data      final_structure.data
+write_restart   final.restart

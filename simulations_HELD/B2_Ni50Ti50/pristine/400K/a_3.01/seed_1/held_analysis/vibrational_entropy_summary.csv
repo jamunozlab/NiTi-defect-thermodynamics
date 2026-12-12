@@ -1,0 +1,2 @@
+temperature_K,lattice_parameter_A,n_samples,mesh_x,mesh_y,mesh_z,frequency_cutoff_THz,Svib_BvK_kB_atom,Svib_BvK_plus_mean_kB_atom,Svib_BvK_plus_std_kB_atom,Svib_BvK_plus_sem_kB_atom,delta_Svib_kB_atom,mean_imaginary_fraction,mean_excluded_fraction
+400.0,3.01,101,20,20,20,0.0001,4.967810635157237,4.9692234999396785,0.023670678231785407,0.0023553205158120508,0.0014128647824414031,0.0,0.0

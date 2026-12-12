@@ -1,0 +1,2 @@
+simulation,Svib_BvK,Svib_BvK_sampled,Svib_BvK_plus,Svib_BvK_plus_std,Svib_BvK_plus_sem,delta_S_sampling,delta_S_averaging,delta_S_total,imaginary_fraction_BvK,imaginary_fraction_BvK_sampled,imaginary_fraction_BvK_plus,excluded_fraction_BvK,excluded_fraction_BvK_plus,N_HELD_samples,N_entropy_samples,elapsed_s
+simulation002046,5.103274872073909,5.104486586717194,5.106223468415113,0.024386785153500214,0.003448812230675884,0.0012117146432846226,0.0017368816979193014,0.002948596341203924,0.0,0.0,0.0,0.0,0.0,491,50,709.2748807919997
