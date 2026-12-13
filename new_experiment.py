@@ -41,87 +41,112 @@ if __name__ == "__main__":
 
     #### SCRIPT SHOULD BE BELOW ####
 
-    # HELD / BvK+ volume sweep
-    # Pristine equiatomic B2 NiTi
+    # HELD / BvK+ Ni51Ti49 temperature-volume plex
 
     system_size = 10
-    temperature = 300
+    temperatures = [300, 400, 500, 600]
     random_seed = 12345
 
-    timestep = 0.005       # ps
+    timestep = 0.005
     ntimesteps = 1_000_000
     logstep = 1000
     dumpstep = 2000
     tdamp = 0.5
 
-    nproc = 4
+    nproc = 2
 
     lattice_parameters = [
         round(2.94 + 0.01 * i, 2)
         for i in range(13)
     ]
 
-    experiment_description = (
-        "HELD / BvK+ pristine B2 NiTi volume sweep\n"
-        f"Temperature: {temperature} K\n"
-        "Composition: Ni50Ti50\n"
-        "Defects: none\n"
-        f"Supercell: {system_size} x {system_size} x {system_size}\n"
-        f"Lattice parameters: {lattice_parameters}\n"
-        f"Timestep: {timestep} ps\n"
-        f"Production steps: {ntimesteps}\n"
-        f"Dump interval: {dumpstep} steps\n"
-        f"Random seed: {random_seed}\n"
-        f"MPI ranks per simulation: {nproc}\n"
-    )
-
-    for lattice_parameter in lattice_parameters:
-
-        sim_params_dict = {
-            "temperature": temperature,
-            "lattice_parameter": lattice_parameter,
-            "system_size": system_size,
-            "timestep": timestep,
-            "ntimesteps": ntimesteps,
-            "logstep": logstep,
-            "dumpstep": dumpstep,
-            "tdamp": tdamp,
-            "atom_type_to_reduce": 1,
-            "reduction_percentage": 0.0,
-            "defect_percentage": 0.0,
-            "atom_type_to_remove": 1,
-            "vacancy_percentage": 0.0,
-            "random_seed": random_seed,
-        }
-
-        sbatch_options_dict = {
-            "nproc": nproc,
-        }
-
-        print(
-            f"Creating HELD simulation: "
-            f"T={temperature} K, "
-            f"a={lattice_parameter:.2f} Å, "
-            f"seed={random_seed}"
+    # Prevent accidental sequential execution.
+    if submit_job:
+        raise RuntimeError(
+            "Generate this plex using --test, "
+            "then launch the parallel queue."
         )
 
-        simulation_id = new_simulation_from_default(
-            default_input_dictionary,
-            simulations_path,
-            executables_path,
-            executable,
-            sim_params_dict,
-            sbatch_options_dict,
-            other_files=other_files,
-            submit_job=submit_job,
+    for temperature in temperatures:
+
+        simulation_ids = []
+
+        experiment_description = (
+            "HELD / BvK+ Ni51Ti49 volume sweep\n"
+            f"Temperature: {temperature} K\n"
+            "Composition: Ni51Ti49\n"
+            "Defects: 20 Ni antisites on Ti sites\n"
+            f"Supercell: {system_size} x "
+            f"{system_size} x {system_size}\n"
+            f"Lattice parameters: {lattice_parameters}\n"
+            f"Timestep: {timestep} ps\n"
+            f"Production steps: {ntimesteps}\n"
+            f"Dump interval: {dumpstep} steps\n"
+            f"Random seed: {random_seed}\n"
+            f"MPI ranks per simulation: {nproc}\n"
         )
 
-        simulation_ids.append(simulation_id)
+        for lattice_parameter in lattice_parameters:
 
-    experiment_id = find_next_available_file(
-        "experiment",
-        experiments_path
-    )
+            sim_params_dict = {
+                "temperature": temperature,
+                "lattice_parameter": lattice_parameter,
+                "system_size": system_size,
+                "timestep": timestep,
+                "ntimesteps": ntimesteps,
+                "logstep": logstep,
+                "dumpstep": dumpstep,
+                "tdamp": tdamp,
+                "atom_type_to_reduce": 2,
+                "reduction_percentage": 0.01,
+                "defect_percentage": 0.0,
+                "atom_type_to_remove": 1,
+                "vacancy_percentage": 0.0,
+                "random_seed": random_seed,
+            }
+
+            sbatch_options_dict = {
+                "nproc": nproc,
+            }
+
+            print(
+                f"Creating Ni51Ti49 simulation: "
+                f"T={temperature} K, "
+                f"a={lattice_parameter:.2f} A"
+            )
+
+            simulation_id = new_simulation_from_default(
+                default_input_dictionary,
+                simulations_path,
+                executables_path,
+                executable,
+                sim_params_dict,
+                sbatch_options_dict,
+                other_files=other_files,
+                submit_job=False,
+            )
+
+            simulation_ids.append(simulation_id)
+
+        experiment_id = find_next_available_file(
+            "experiment",
+            experiments_path
+        )
+
+        lines = experiment_description + "\n"
+
+        for simulation_id in simulation_ids:
+            lines += simulation_id + "\n"
+
+        with open(experiments_path + experiment_id, "x") as f:
+            f.write(lines)
+
+        print(experiment_id)
+        print(simulation_ids)
+
+    # All four manifests have already been written.
+    # Skip the original single-experiment bookkeeping.
+    raise SystemExit(0)
 
     #### SCRIPT SHOULD BE ABOVE ####
 

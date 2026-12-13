@@ -1,0 +1,31 @@
+simulation002036: 491 frames; S_BvK=4.66666597, S_BvK+=4.66750581; 4.46 s
+simulation002037: 491 frames; S_BvK=4.70993712, S_BvK+=4.71082924; 4.46 s
+simulation002038: 491 frames; S_BvK=4.74978352, S_BvK+=4.75069748; 4.45 s
+simulation002039: 491 frames; S_BvK=4.79187035, S_BvK+=4.79288406; 4.44 s
+simulation002040: 491 frames; S_BvK=4.83445054, S_BvK+=4.83553592; 4.43 s
+simulation002041: 491 frames; S_BvK=4.87967396, S_BvK+=4.88089945; 4.42 s
+simulation002042: 491 frames; S_BvK=4.92161912, S_BvK+=4.92284408; 4.41 s
+simulation002043: up to date
+simulation002044: 491 frames; S_BvK=5.01128627, S_BvK+=5.01278324; 4.40 s
+simulation002045: 491 frames; S_BvK=5.05692052, S_BvK+=5.05845878; 4.38 s
+simulation002046: 491 frames; S_BvK=5.10327487, S_BvK+=5.10494707; 4.40 s
+simulation002047: 491 frames; S_BvK=5.15082344, S_BvK+=5.15257479; 4.40 s
+simulation002048: 491 frames; S_BvK=5.19437885, S_BvK+=5.19613045; 4.41 s
+       53.49 real        56.19 user         6.74 sys
+           262602752  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               27953  page reclaims
+                   2  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   3  voluntary context switches
+              493510  involuntary context switches
+       1166029449540  instructions retired
+        236217445605  cycles elapsed
+            85885888  peak memory footprint

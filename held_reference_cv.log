@@ -1,0 +1,76 @@
+simulation002043 static RMS 0.010315104269758093 A-B RMS 0.020111312061526037
+      simulation     T  c_Ni            model fold   N     RMSE  pooled_RMSE    S_BvK  S_BvK_plus     nu_M  imaginary_fraction  RMSE_all  RMSE_antisite  RMSE_first_neighbor  RMSE_other
+simulation002043 400.0   0.5            ideal  all 491 0.155581     0.155647 4.964167    4.965416 0.743112            0.000002  0.155581            NaN                  NaN    0.155581
+simulation002043 400.0   0.5          relaxed  all 491 0.155581     0.155647 4.964167    4.965416 0.743112            0.000002  0.155581            NaN                  NaN    0.155581
+simulation002043 400.0   0.5     thermal_full  all 491 0.156997     0.157062 4.964218    4.965481 0.743433            0.000002  0.156997            NaN                  NaN    0.156997
+simulation002043 400.0   0.5     thermal_same  all 491 0.158354     0.158417 4.964219    4.965524 0.743363            0.000002  0.158354            NaN                  NaN    0.158354
+simulation002043 400.0   0.5 thermal_opposite  all 491 0.158322     0.158386 4.970051    4.971337 0.742233            0.000002  0.158322            NaN                  NaN    0.158322
+simulation002108 static RMS 0.05637608998208497 A-B RMS 0.020628217679760755
+      simulation     T  c_Ni            model fold   N     RMSE  pooled_RMSE    S_BvK  S_BvK_plus     nu_M  imaginary_fraction  RMSE_all  RMSE_antisite  RMSE_first_neighbor  RMSE_other
+simulation002043 400.0  0.50            ideal  all 491 0.155581     0.155647 4.964167    4.965416 0.743112            0.000002  0.155581            NaN                  NaN    0.155581
+simulation002043 400.0  0.50          relaxed  all 491 0.155581     0.155647 4.964167    4.965416 0.743112            0.000002  0.155581            NaN                  NaN    0.155581
+simulation002043 400.0  0.50     thermal_full  all 491 0.156997     0.157062 4.964218    4.965481 0.743433            0.000002  0.156997            NaN                  NaN    0.156997
+simulation002043 400.0  0.50     thermal_same  all 491 0.158354     0.158417 4.964219    4.965524 0.743363            0.000002  0.158354            NaN                  NaN    0.158354
+simulation002043 400.0  0.50 thermal_opposite  all 491 0.158322     0.158386 4.970051    4.971337 0.742233            0.000002  0.158322            NaN                  NaN    0.158322
+simulation002108 400.0  0.51            ideal  all 491 0.199819     0.199945 5.084259    5.086752 0.723682            0.000004  0.199819       0.433431             0.307202    0.185031
+simulation002108 400.0  0.51          relaxed  all 491 0.197473     0.197611 5.044189    5.046059 0.507686            0.000006  0.197473       0.544419             0.247809    0.185720
+simulation002108 400.0  0.51     thermal_full  all 491 0.178797     0.178955 5.018125    5.020135 0.706398            0.000004  0.178797       0.392753             0.220896    0.171293
+simulation002108 400.0  0.51     thermal_same  all 491 0.180015     0.180170 5.018215    5.020242 0.706349            0.000004  0.180015       0.392784             0.221599    0.172606
+simulation002108 400.0  0.51 thermal_opposite  all 491 0.179963     0.180119 5.023896    5.025919 0.704650            0.000004  0.179963       0.393538             0.221500    0.172537
+simulation002056 static RMS 0.008936219429778285 A-B RMS 0.018339122962254643
+      simulation     T  c_Ni            model fold   N     RMSE  pooled_RMSE    S_BvK  S_BvK_plus     nu_M  imaginary_fraction  RMSE_all  RMSE_antisite  RMSE_first_neighbor  RMSE_other
+simulation002043 400.0  0.50            ideal  all 491 0.155581     0.155647 4.964167    4.965416 0.743112            0.000002  0.155581            NaN                  NaN    0.155581
+simulation002043 400.0  0.50          relaxed  all 491 0.155581     0.155647 4.964167    4.965416 0.743112            0.000002  0.155581            NaN                  NaN    0.155581
+simulation002043 400.0  0.50     thermal_full  all 491 0.156997     0.157062 4.964218    4.965481 0.743433            0.000002  0.156997            NaN                  NaN    0.156997
+simulation002043 400.0  0.50     thermal_same  all 491 0.158354     0.158417 4.964219    4.965524 0.743363            0.000002  0.158354            NaN                  NaN    0.158354
+simulation002043 400.0  0.50 thermal_opposite  all 491 0.158322     0.158386 4.970051    4.971337 0.742233            0.000002  0.158322            NaN                  NaN    0.158322
+simulation002108 400.0  0.51            ideal  all 491 0.199819     0.199945 5.084259    5.086752 0.723682            0.000004  0.199819       0.433431             0.307202    0.185031
+simulation002108 400.0  0.51          relaxed  all 491 0.197473     0.197611 5.044189    5.046059 0.507686            0.000006  0.197473       0.544419             0.247809    0.185720
+simulation002108 400.0  0.51     thermal_full  all 491 0.178797     0.178955 5.018125    5.020135 0.706398            0.000004  0.178797       0.392753             0.220896    0.171293
+simulation002108 400.0  0.51     thermal_same  all 491 0.180015     0.180170 5.018215    5.020242 0.706349            0.000004  0.180015       0.392784             0.221599    0.172606
+simulation002108 400.0  0.51 thermal_opposite  all 491 0.179963     0.180119 5.023896    5.025919 0.704650            0.000004  0.179963       0.393538             0.221500    0.172537
+simulation002056 300.0  0.50            ideal  all 491 0.122701     0.122743 4.150351    4.151466 0.526129            0.000014  0.122701            NaN                  NaN    0.122701
+simulation002056 300.0  0.50          relaxed  all 491 0.122701     0.122743 4.150351    4.151466 0.526129            0.000014  0.122701            NaN                  NaN    0.122701
+simulation002056 300.0  0.50     thermal_full  all 491 0.124033     0.124075 4.150400    4.151543 0.525313            0.000013  0.124033            NaN                  NaN    0.124033
+simulation002056 300.0  0.50     thermal_same  all 491 0.125379     0.125419 4.150416    4.151589 0.525803            0.000013  0.125379            NaN                  NaN    0.125379
+simulation002056 300.0  0.50 thermal_opposite  all 491 0.125355     0.125395 4.156228    4.157390 0.525883            0.000014  0.125355            NaN                  NaN    0.125355
+simulation002095 static RMS 0.06674537895975158 A-B RMS 0.02117545730057654
+      simulation     T  c_Ni            model fold   N     RMSE  pooled_RMSE    S_BvK  S_BvK_plus     nu_M  imaginary_fraction  RMSE_all  RMSE_antisite  RMSE_first_neighbor  RMSE_other
+simulation002043 400.0  0.50            ideal  all 491 0.155581     0.155647 4.964167    4.965416 0.743112            0.000002  0.155581            NaN                  NaN    0.155581
+simulation002043 400.0  0.50          relaxed  all 491 0.155581     0.155647 4.964167    4.965416 0.743112            0.000002  0.155581            NaN                  NaN    0.155581
+simulation002043 400.0  0.50     thermal_full  all 491 0.156997     0.157062 4.964218    4.965481 0.743433            0.000002  0.156997            NaN                  NaN    0.156997
+simulation002043 400.0  0.50     thermal_same  all 491 0.158354     0.158417 4.964219    4.965524 0.743363            0.000002  0.158354            NaN                  NaN    0.158354
+simulation002043 400.0  0.50 thermal_opposite  all 491 0.158322     0.158386 4.970051    4.971337 0.742233            0.000002  0.158322            NaN                  NaN    0.158322
+simulation002108 400.0  0.51            ideal  all 491 0.199819     0.199945 5.084259    5.086752 0.723682            0.000004  0.199819       0.433431             0.307202    0.185031
+simulation002108 400.0  0.51          relaxed  all 491 0.197473     0.197611 5.044189    5.046059 0.507686            0.000006  0.197473       0.544419             0.247809    0.185720
+simulation002108 400.0  0.51     thermal_full  all 491 0.178797     0.178955 5.018125    5.020135 0.706398            0.000004  0.178797       0.392753             0.220896    0.171293
+simulation002108 400.0  0.51     thermal_same  all 491 0.180015     0.180170 5.018215    5.020242 0.706349            0.000004  0.180015       0.392784             0.221599    0.172606
+simulation002108 400.0  0.51 thermal_opposite  all 491 0.179963     0.180119 5.023896    5.025919 0.704650            0.000004  0.179963       0.393538             0.221500    0.172537
+simulation002056 300.0  0.50            ideal  all 491 0.122701     0.122743 4.150351    4.151466 0.526129            0.000014  0.122701            NaN                  NaN    0.122701
+simulation002056 300.0  0.50          relaxed  all 491 0.122701     0.122743 4.150351    4.151466 0.526129            0.000014  0.122701            NaN                  NaN    0.122701
+simulation002056 300.0  0.50     thermal_full  all 491 0.124033     0.124075 4.150400    4.151543 0.525313            0.000013  0.124033            NaN                  NaN    0.124033
+simulation002056 300.0  0.50     thermal_same  all 491 0.125379     0.125419 4.150416    4.151589 0.525803            0.000013  0.125379            NaN                  NaN    0.125379
+simulation002056 300.0  0.50 thermal_opposite  all 491 0.125355     0.125395 4.156228    4.157390 0.525883            0.000014  0.125355            NaN                  NaN    0.125355
+simulation002095 300.0  0.51            ideal  all 491 0.179051     0.179195 4.321109    4.324051 0.498351            0.000082  0.179051       0.470845             0.282778    0.162485
+simulation002095 300.0  0.51          relaxed  all 491 0.175191     0.175353 4.281206    4.283826 0.414799            0.000019  0.175191       0.571394             0.229137    0.160676
+simulation002095 300.0  0.51     thermal_full  all 491 0.153578     0.153727 4.230472    4.232558 0.471909            0.000053  0.153578       0.432247             0.201668    0.143165
+simulation002095 300.0  0.51     thermal_same  all 491 0.154614     0.154759 4.230341    4.232458 0.471632            0.000053  0.154614       0.432138             0.202185    0.144321
+simulation002095 300.0  0.51 thermal_opposite  all 491 0.154722     0.154868 4.236882    4.239052 0.473742            0.000051  0.154722       0.433225             0.202402    0.144385
+      555.36 real      2323.34 user       210.70 sys
+           422985728  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               47095  page reclaims
+                   6  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                1465  voluntary context switches
+            20200774  involuntary context switches
+      25983301532695  instructions retired
+       8405074077168  cycles elapsed
+           135496928  peak memory footprint
