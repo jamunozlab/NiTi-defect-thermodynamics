@@ -2,7 +2,7 @@
 import gzip, argparse, json, re, tarfile, io, os, tempfile
 from pathlib import Path
 import numpy as np
-from models.HELD import HELD, LABELS, SM
+from models.HELD import HELD, VacancyHELD, LABELS, SM
 ROOT=Path(__file__).resolve().parent
 
 def atoms(path):
@@ -22,7 +22,7 @@ def atoms(path):
 def reference(path,a,L):
     ids,types,xyz=atoms(path)
     grid=np.rint(2*xyz/a).astype(int); sub=grid[:,0]%2; n=round(L/a)
-    if len(ids)!=2*n**3 or len(np.unique(ids))!=len(ids) or not np.allclose(2*xyz/a,grid,atol=1e-6,rtol=0) or not np.all(grid%2==sub[:,None]) or not np.isin(types,[1,2]).all() or len(np.unique(grid%(2*n),axis=0))!=len(ids): raise ValueError('Expected fully occupied B2 lattice')
+    if len(ids)>2*n**3 or len(np.unique(ids))!=len(ids) or not np.allclose(2*xyz/a,grid,atol=1e-6,rtol=0) or not np.all(grid%2==sub[:,None]) or not np.isin(types,[1,2]).all() or len(np.unique(grid%(2*n),axis=0))!=len(ids): raise ValueError('Expected valid occupied B2 sites')
     return ids,types,xyz,sub
 
 def dump(f,ids,types,L):
@@ -52,9 +52,15 @@ def process(path,args):
     p=json.loads((path/'simulation_parameters.json').read_text()); a=float(p['lattice_parameter']); L=a*int(p['system_size']); dt=float(p['timestep']); interval=int(p['dumpstep']); expected=np.arange(0,int(p['ntimesteps'])+1,interval)
     out=path/'held.npz'
     ids,types,xyz,sub=reference(path/'atoms_positions.data',a,L)
+    n=int(p['system_size']); N=2*n**3
+    vacancy=len(ids)<N
+    method='local_asr_exact' if vacancy else 'legacy_pinv_asr_postcorrection'
     kind=args.reference_model
-    if kind=='auto': kind='thermal_mean' if np.any(types!=sub+1) else 'ideal'
+    if kind=='auto': kind='thermal_mean' if vacancy or np.any(types!=sub+1) else 'ideal'
+    if vacancy and kind!='thermal_mean': raise ValueError("Vacancy production requires thermal_mean")
     settings=json.dumps(dict(reference_model=kind,start_ps=args.start_ps,reference_interval_ps=args.reference_interval_ps,fit_interval_ps=args.fit_interval_ps),sort_keys=True)
+    if vacancy:
+        settings=json.dumps(dict(json.loads(settings),method=method),sort_keys=True)
     if out.exists() and not args.overwrite:
         with np.load(out,allow_pickle=False) as z:
             if 'settings' in z and str(z['settings'])==settings: print('Exists:',out); return
@@ -82,7 +88,20 @@ def process(path,args):
         rp=path/'minimized_structure.data'
         if not rp.exists(): rp=path/'minimized_structure.data.gz'
         ri,rt,r=atoms(rp); np.testing.assert_array_equal(ri,ids); np.testing.assert_array_equal(rt,types); ref=aligned(r)
-    model=HELD(xyz,a,L,sub,reference_positions=xyz+ref,align=True)
+    if vacancy:
+        cells=np.indices((n,n,n)).reshape(3,-1).T
+        sites=(2*cells[:,None,:]+np.array([[0,0,0],[1,1,1]])).reshape(-1,3)
+        lookup={tuple(g):i for i,g in enumerate(sites)}
+        idx=np.array([lookup[tuple(g%(2*n))] for g in np.rint(2*xyz/a).astype(int)])
+        occupied=np.zeros(N,bool); occupied[idx]=True
+        if not np.all(sites[~occupied,0]%2==0) or not np.array_equal(types,sub+1):
+            raise ValueError('Validated vacancy model supports Ni vacancies without antisites only')
+        model=VacancyHELD(sites*a/2,a,L,sites[:,0]%2,idx,ref)
+        for k in range(3):
+            u=np.zeros_like(xyz); u[:,k]=1
+            np.testing.assert_allclose(model.matrix_displacements(u),0,atol=1e-12)
+    else:
+        model=HELD(xyz,a,L,sub,reference_positions=xyz+ref,align=True)
     records={}; fitset=set(fitsteps)
     for step,pos,force in frames(path,ids,types,L):
         if step not in fitset: continue
@@ -91,7 +110,10 @@ def process(path,args):
     np.testing.assert_array_equal(sorted(records),fitsteps)
     phi=np.stack([records[s][0] for s in fitsteps],axis=1); rmse=np.array([records[s][1] for s in fitsteps]); np.testing.assert_allclose(SM@phi,0,atol=1e-8,rtol=0)
     static_var=np.mean(np.sum(mean*mean,axis=1))
-    data=dict(Step=fitsteps,time_ps=fitsteps*dt,phi_steps=phi,labels=np.array(LABELS),force_rmse_eV_A=rmse,a_A=a,temperature_K=float(p['temperature']),system_size=int(p['system_size']),fit_valid=np.ones(len(fitsteps),bool),fit_rank=np.full(len(fitsteps),22),schema_version=3,units='eV/A^2',method='legacy_pinv_asr_postcorrection',settings=settings,reference_model=kind,ideal_positions=xyz,reference_positions=xyz+ref,static_displacements=mean,sublattice=sub,atom_types=types,atom_ids=ids,reference_steps=refsteps,static_rms=np.sqrt(static_var),thermal_rms=np.sqrt(thermal_var),eta=static_var/thermal_var if thermal_var>0 else np.nan)
+    data=dict(Step=fitsteps,time_ps=fitsteps*dt,phi_steps=phi,labels=np.array(LABELS),force_rmse_eV_A=rmse,a_A=a,temperature_K=float(p['temperature']),system_size=int(p['system_size']),fit_valid=np.ones(len(fitsteps),bool),fit_rank=np.full(len(fitsteps),20 if vacancy else 22),schema_version=3,units='eV/A^2',method=method,settings=settings,reference_model=kind,ideal_positions=xyz,reference_positions=xyz+ref,static_displacements=mean,sublattice=sub,atom_types=types,atom_ids=ids,reference_steps=refsteps,static_rms=np.sqrt(static_var),thermal_rms=np.sqrt(thermal_var),eta=static_var/thermal_var if thermal_var>0 else np.nan)
+    data.update(N_sites=N,N_occupied=len(ids),vacancy_fraction=1-len(ids)/N)
+    if vacancy:
+        data.update(schema_version=4,occupied=occupied,atom_site_indices=idx,full_ideal_positions=sites*a/2)
     fd,tmp=tempfile.mkstemp(dir=path,suffix='.npz'); os.close(fd)
     try:
         np.savez_compressed(tmp,**data)

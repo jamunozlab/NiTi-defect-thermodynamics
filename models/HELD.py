@@ -47,3 +47,39 @@ class HELD:
         if np.linalg.matrix_rank(A)!=22: raise ValueError('Rank deficient HELD fit')
         phi=np.linalg.pinv(A)@b; phi[:2]=-SM[:,2:]@phi[2:]
         return phi, np.sqrt(np.mean((U@phi-b[:-2])**2))
+
+
+class VacancyHELD(HELD):
+    """Occupied-bond regression; return periodic B2 coefficients."""
+    def __init__(self, ideal, a, L, sublattice, site_indices, reference_displacements):
+        super().__init__(ideal,a,L,sublattice)
+        self.idx=np.asarray(site_indices,int)
+        self.xyz=self.ideal[self.idx]
+        self.ref=np.asarray(reference_displacements,float)
+        occupied=np.zeros(self.n,bool); occupied[self.idx]=True
+        self.rows=(3*self.idx[:,None]+np.arange(3)).ravel()
+        terms=[]
+        for r,j,y,c,s in self.terms:
+            keep=occupied[r//3]&occupied[j]&(c>=2)
+            terms.append(tuple(np.broadcast_to(v,keep.shape)[keep] for v in (r,j,y,c,s)))
+        self.terms=terms
+
+    def matrix_displacements(self,u):
+        full=np.zeros((self.n,3)); full[self.idx]=u
+        D=np.zeros((3*self.n,20))
+        for r,j,y,c,s in self.terms:
+            np.add.at(D,(r,c-2),s*(full[j,y]-full[r//3,y]))
+        return D[self.rows]
+
+    def matrix(self,positions):
+        u=np.asarray(positions)-self.xyz
+        u-=self.L*np.rint(u/self.L); u-=u.mean(axis=0)
+        u-=self.ref; u-=self.L*np.rint(u/self.L)
+        return self.matrix_displacements(u)
+
+    def fit(self,positions,forces):
+        D=self.matrix(positions); b=-np.asarray(forces).ravel()
+        beta,_,rank,_=np.linalg.lstsq(D,b,rcond=None)
+        if rank!=20: raise ValueError('Rank deficient local ASR fit')
+        phi=np.r_[-SM[:,2:]@beta,beta]
+        return phi,np.sqrt(np.mean((D@beta-b)**2))

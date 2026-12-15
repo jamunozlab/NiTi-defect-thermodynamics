@@ -26,6 +26,8 @@ def process(path,args):
             if 'atom_types' not in z or 'sublattice' not in z: raise ValueError('Recompute HELD with updated ETL for virtual-crystal masses')
             types,sub=z['atom_types'],z['sublattice']
             masses=np.array([masses[types[sub==i]-1].mean() for i in range(2)])
+        fraction=1-float(z['vacancy_fraction']) if 'vacancy_fraction' in z else 1.0
+        method=str(z['method']) if 'method' in z else 'legacy'
         steps,t,phi,valid=(z[k].copy() for k in ('Step','time_ps','phi_steps','fit_valid'))
     if phi.shape!=(22,len(t)) or steps.shape!=t.shape or valid.shape!=t.shape or not np.all(np.diff(t)>0): raise ValueError('Invalid HELD arrays')
     mask=valid.astype(bool)&(t>=args.start_ps-1e-8)
@@ -51,6 +53,11 @@ def process(path,args):
         if args.save_mesh or args.dos: spectra.append(f)
     for k,v in series.items():
         v=np.array(v); data[k]=v; data[k+'_BvK']=base[k]; data[k+'_BvK_plus']=v.mean(); data[k+'_BvK_plus_std']=v.std(ddof=1) if count>1 else np.nan
+    data.update(vacancy_fraction=1-fraction,held_method=method)
+    for key in ('Svib_kB_atom','Uvib_eV_atom','Fvib_eV_atom'):
+        for suffix in ('','_BvK','_BvK_plus','_BvK_plus_std'):
+            if key+suffix in data:
+                data[key.replace('_atom','_site')+suffix]=fraction*data[key+suffix]
     if args.save_mesh: data['frequencies_BvK_plus_THz']=np.asarray(spectra)
     if args.dos:
         spectra=np.asarray(spectra); lo=min(lo,float(spectra.min())); hi=max(hi,float(spectra.max())); dx=args.dos_bin
