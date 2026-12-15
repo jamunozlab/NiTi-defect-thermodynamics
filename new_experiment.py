@@ -41,7 +41,7 @@ if __name__ == "__main__":
 
     #### SCRIPT SHOULD BE BELOW ####
 
-    # HELD / BvK+ Ni51Ti49 temperature-volume plex
+    # HELD / BvK+ Ni50Ti50 with 1% Ni vacancies
 
     system_size = 10
     temperatures = [300, 400, 500, 600]
@@ -60,7 +60,6 @@ if __name__ == "__main__":
         for i in range(13)
     ]
 
-    # Prevent accidental sequential execution.
     if submit_job:
         raise RuntimeError(
             "Generate this plex using --test, "
@@ -72,10 +71,15 @@ if __name__ == "__main__":
         simulation_ids = []
 
         experiment_description = (
-            "HELD / BvK+ Ni51Ti49 volume sweep\n"
+            "HELD / BvK+ Ni50Ti50 with Ni vacancies\n"
             f"Temperature: {temperature} K\n"
-            "Composition: Ni51Ti49\n"
-            "Defects: 20 Ni antisites on Ti sites\n"
+            "Parent composition: Ni50Ti50\n"
+            "Defects: 20 Ni vacancies\n"
+            "Vacancy concentration: 1% of all sites\n"
+            "Vacancy concentration: 2% of Ni sublattice\n"
+            "Ni atoms: 980\n"
+            "Ti atoms: 1000\n"
+            "Total atoms: 1980\n"
             f"Supercell: {system_size} x "
             f"{system_size} x {system_size}\n"
             f"Lattice parameters: {lattice_parameters}\n"
@@ -97,11 +101,11 @@ if __name__ == "__main__":
                 "logstep": logstep,
                 "dumpstep": dumpstep,
                 "tdamp": tdamp,
-                "atom_type_to_reduce": 2,
-                "reduction_percentage": 0.01,
+                "atom_type_to_reduce": 1,
+                "reduction_percentage": 0.0,
                 "defect_percentage": 0.0,
                 "atom_type_to_remove": 1,
-                "vacancy_percentage": 0.0,
+                "vacancy_percentage": 2.0,
                 "random_seed": random_seed,
             }
 
@@ -110,7 +114,7 @@ if __name__ == "__main__":
             }
 
             print(
-                f"Creating Ni51Ti49 simulation: "
+                f"Creating Ni vacancy simulation: "
                 f"T={temperature} K, "
                 f"a={lattice_parameter:.2f} A"
             )
@@ -144,8 +148,6 @@ if __name__ == "__main__":
         print(experiment_id)
         print(simulation_ids)
 
-    # All four manifests have already been written.
-    # Skip the original single-experiment bookkeeping.
     raise SystemExit(0)
 
     #### SCRIPT SHOULD BE ABOVE ####

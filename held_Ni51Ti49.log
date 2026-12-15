@@ -1,0 +1,70 @@
+simulation002088 thermal_mean (22, 491) RMSE 0.13350105234846205 static RMS 0.052785878923260296
+simulation002089 thermal_mean (22, 491) RMSE 0.13562107454914218 static RMS 0.05437735016398377
+simulation002090 thermal_mean (22, 491) RMSE 0.13666744362016764 static RMS 0.056490132749889004
+simulation002091 thermal_mean (22, 491) RMSE 0.13956207918058566 static RMS 0.05755968580170518
+simulation002092 thermal_mean (22, 491) RMSE 0.14190905124841713 static RMS 0.059366588439066253
+simulation002093 thermal_mean (22, 491) RMSE 0.1449287285310565 static RMS 0.06119988462710352
+simulation002094 thermal_mean (22, 491) RMSE 0.14881202851120787 static RMS 0.06318760588315922
+simulation002095 thermal_mean (22, 491) RMSE 0.15357806962217724 static RMS 0.06674537895975158
+simulation002096 thermal_mean (22, 491) RMSE 0.15862333952750762 static RMS 0.07182614285683449
+simulation002097 thermal_mean (22, 491) RMSE 0.18631936632567594 static RMS 0.12461035930626428
+simulation002098 thermal_mean (22, 491) RMSE 0.18265598812509792 static RMS 0.14101471294418663
+simulation002099 thermal_mean (22, 491) RMSE 0.18637862055359605 static RMS 0.14955339709233248
+simulation002100 thermal_mean (22, 491) RMSE 0.23040595480337683 static RMS 0.1914792884852104
+simulation002101 thermal_mean (22, 491) RMSE 0.1651950434527718 static RMS 0.04810704960972254
+simulation002102 thermal_mean (22, 491) RMSE 0.16690188519797944 static RMS 0.0498422797960907
+simulation002103 thermal_mean (22, 491) RMSE 0.16842619932413883 static RMS 0.05109899217406016
+simulation002104 thermal_mean (22, 491) RMSE 0.1700367479660289 static RMS 0.05246544790652144
+simulation002105 thermal_mean (22, 491) RMSE 0.1719334163791844 static RMS 0.05304273214430656
+simulation002106 thermal_mean (22, 491) RMSE 0.17348414985765398 static RMS 0.05444895256712364
+simulation002107 thermal_mean (22, 491) RMSE 0.17699289010599545 static RMS 0.0555077785299552
+Exists: /Users/jamunoz/Documents/GitHub/NiTi-defect-thermodynamics/simulations/simulation002108/held.npz
+simulation002109 thermal_mean (22, 491) RMSE 0.18171656185889132 static RMS 0.056943736376746934
+simulation002110 thermal_mean (22, 491) RMSE 0.1877212943139755 static RMS 0.057765835005085024
+simulation002111 thermal_mean (22, 491) RMSE 0.21997111867953997 static RMS 0.08350701200499605
+simulation002112 thermal_mean (22, 491) RMSE 0.2266567138673695 static RMS 0.10930427230785658
+simulation002113 thermal_mean (22, 491) RMSE 0.23985241614029718 static RMS 0.12518789986258175
+simulation002114 thermal_mean (22, 491) RMSE 0.1979411581133837 static RMS 0.04648089472347235
+simulation002115 thermal_mean (22, 491) RMSE 0.1987927401594988 static RMS 0.047697330561195544
+simulation002116 thermal_mean (22, 491) RMSE 0.20038291980483472 static RMS 0.04805520961093405
+simulation002117 thermal_mean (22, 491) RMSE 0.20205143152975197 static RMS 0.048974921383495906
+simulation002118 thermal_mean (22, 491) RMSE 0.2044638461674458 static RMS 0.05060356752291474
+simulation002119 thermal_mean (22, 491) RMSE 0.20460530626427836 static RMS 0.051028261282601545
+simulation002120 thermal_mean (22, 491) RMSE 0.2079805223187714 static RMS 0.052166822591401124
+simulation002121 thermal_mean (22, 491) RMSE 0.21039965414958706 static RMS 0.052635972401035375
+simulation002122 thermal_mean (22, 491) RMSE 0.21266716846442515 static RMS 0.05368283067668701
+simulation002123 thermal_mean (22, 491) RMSE 0.21501821297548238 static RMS 0.05349114795996458
+simulation002124 thermal_mean (22, 491) RMSE 0.232034257063805 static RMS 0.07638951823228354
+simulation002125 thermal_mean (22, 491) RMSE 0.22522938412751722 static RMS 0.05574248787750956
+simulation002126 thermal_mean (22, 491) RMSE 0.24889445761169685 static RMS 0.06635355682895581
+simulation002127 thermal_mean (22, 491) RMSE 0.2303751363599521 static RMS 0.044943332247024334
+simulation002128 thermal_mean (22, 491) RMSE 0.23190204217132968 static RMS 0.045641450345265816
+simulation002129 thermal_mean (22, 491) RMSE 0.23297542294403387 static RMS 0.04623613012714129
+simulation002130 thermal_mean (22, 491) RMSE 0.23515638578060802 static RMS 0.04721394129536386
+simulation002131 thermal_mean (22, 491) RMSE 0.23565099685744276 static RMS 0.04781893709532362
+simulation002132 thermal_mean (22, 491) RMSE 0.2380730982564467 static RMS 0.048542027020986325
+simulation002133 thermal_mean (22, 491) RMSE 0.2537833127561512 static RMS 0.07886172151264845
+simulation002134 thermal_mean (22, 491) RMSE 0.24158161041197979 static RMS 0.050331471686877564
+simulation002135 thermal_mean (22, 491) RMSE 0.24466440364459832 static RMS 0.05097445024625448
+simulation002136 thermal_mean (22, 491) RMSE 0.26942544648631506 static RMS 0.06140539163941923
+simulation002137 thermal_mean (22, 491) RMSE 0.2812117911162861 static RMS 0.09283421908418875
+simulation002138 thermal_mean (22, 491) RMSE 0.27283014513958764 static RMS 0.06842513372780736
+simulation002139 thermal_mean (22, 491) RMSE 0.2891258710904774 static RMS 0.10952558411764593
+      390.95 real       382.58 user       415.48 sys
+           566902784  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               41286  page reclaims
+                   5  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+               59495  voluntary context switches
+            33325335  involuntary context switches
+       7795253386233  instructions retired
+       2881813394104  cycles elapsed
+            88835152  peak memory footprint

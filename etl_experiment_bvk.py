@@ -10,7 +10,7 @@ def process(path,args):
     start=time.perf_counter()
     source=path/'held.npz'; out=path/'bvk.npz'
     digest=hashlib.sha256(source.read_bytes()).hexdigest()
-    settings=json.dumps(dict(n=args.supercell,mesh=args.mesh,start_ps=args.start_ps,interval_ps=args.interval_ps,frequency_tol=args.frequency_tol,band=args.band,dos=args.dos,dos_bin=args.dos_bin,save_mesh=args.save_mesh,phonopy_version=phonopy.__version__,schema_version=1),sort_keys=True)
+    settings=json.dumps(dict(n=args.supercell,mesh=args.mesh,start_ps=args.start_ps,interval_ps=args.interval_ps,frequency_tol=args.frequency_tol,band=args.band,dos=args.dos,dos_bin=args.dos_bin,save_mesh=args.save_mesh,phonopy_version=phonopy.__version__,schema_version=2,mass_model=args.mass_model),sort_keys=True)
     if out.exists() and not args.overwrite:
         with np.load(out,allow_pickle=False) as z:
             if str(z['settings'])==settings and str(z['held_sha256'])==digest:
@@ -20,6 +20,12 @@ def process(path,args):
         np.testing.assert_array_equal(z['labels'],LABELS)
         if str(z['units'])!='eV/A^2': raise ValueError('Unexpected HELD units')
         a,T=float(z['a_A']),float(z['temperature_K'])
+        masses=np.array([58.690,47.880])
+        reference_model=str(z['reference_model']) if 'reference_model' in z else 'legacy_ideal'
+        if args.mass_model=='virtual_crystal':
+            if 'atom_types' not in z or 'sublattice' not in z: raise ValueError('Recompute HELD with updated ETL for virtual-crystal masses')
+            types,sub=z['atom_types'],z['sublattice']
+            masses=np.array([masses[types[sub==i]-1].mean() for i in range(2)])
         steps,t,phi,valid=(z[k].copy() for k in ('Step','time_ps','phi_steps','fit_valid'))
     if phi.shape!=(22,len(t)) or steps.shape!=t.shape or valid.shape!=t.shape or not np.all(np.diff(t)>0): raise ValueError('Invalid HELD arrays')
     mask=valid.astype(bool)&(t>=args.start_ps-1e-8)
@@ -29,10 +35,11 @@ def process(path,args):
     p=phi[:,mask]; count=p.shape[1]
     if count==0 or not np.isfinite(p).all(): raise ValueError('No valid production data')
     np.testing.assert_allclose(SM@p,0,atol=1e-8,rtol=0)
-    model=BvK(a,args.supercell,args.mesh,args.frequency_tol)
+    model=BvK(a,args.supercell,args.mesh,args.frequency_tol,masses=masses)
     mean=p.mean(axis=1)
     base,f0,w0,q0=model.evaluate(mean,T)
     data=dict(Step=steps[mask],time_ps=t[mask],phi_mean=mean,labels=np.array(LABELS),a_A=a,temperature_K=T,N_samples=count,mesh=np.array(args.mesh),phonopy_supercell=args.supercell,mesh_qpoints=q0,mesh_weights=w0,frequencies_BvK_THz=f0,settings=settings,held_sha256=digest,schema_version=1)
+    data.update(mass_model=args.mass_model,masses_amu=masses,reference_model=reference_model,schema_version=2)
     series={k:[] for k in base}; spectra=[]
     # Signed-frequency histogram; includes unstable modes and integrates to 3 modes/atom.
     if args.dos:
@@ -61,7 +68,7 @@ def process(path,args):
     print(f'{path.name}: {count} frames; S_BvK={base["Svib_kB_atom"]:.8f}, S_BvK+={data["Svib_kB_atom_BvK_plus"]:.8f}; {time.perf_counter()-start:.2f} s',flush=True)
 
 if __name__=='__main__':
-    p=argparse.ArgumentParser(description=__doc__); p.add_argument('ids',nargs='+'); p.add_argument('--overwrite',action='store_true'); p.add_argument('--supercell',type=int,default=4); p.add_argument('--mesh',nargs=3,type=int,default=[20]*3); p.add_argument('--start-ps',type=float,default=100.); p.add_argument('--interval-ps',type=float); p.add_argument('--frequency-tol',type=float,default=1e-4); p.add_argument('--band',action='store_true'); p.add_argument('--dos',action='store_true'); p.add_argument('--dos-bin',type=float,default=.025); p.add_argument('--save-mesh',action='store_true'); args=p.parse_args()
+    p=argparse.ArgumentParser(description=__doc__); p.add_argument('ids',nargs='+'); p.add_argument('--overwrite',action='store_true'); p.add_argument('--mass-model',choices=['pristine','virtual_crystal'],default='pristine'); p.add_argument('--supercell',type=int,default=4); p.add_argument('--mesh',nargs=3,type=int,default=[20]*3); p.add_argument('--start-ps',type=float,default=100.); p.add_argument('--interval-ps',type=float); p.add_argument('--frequency-tol',type=float,default=1e-4); p.add_argument('--band',action='store_true'); p.add_argument('--dos',action='store_true'); p.add_argument('--dos-bin',type=float,default=.025); p.add_argument('--save-mesh',action='store_true'); args=p.parse_args()
     if args.dos_bin<=0 or (args.interval_ps is not None and args.interval_ps<=0): p.error('Intervals must be positive')
     sims=[]
     for name in args.ids:

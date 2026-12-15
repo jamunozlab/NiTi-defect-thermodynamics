@@ -1,4 +1,4 @@
-"""Five-shell pristine B2 HELD, with bounded frame memory."""
+"""Five-shell effective B2 HELD, with bounded frame memory."""
 import numpy as np
 from scipy.spatial import cKDTree
 
@@ -6,8 +6,11 @@ LABELS = ['A0xx','B0xx','C1xx','C1xy','A2xx','A2yy','B2xx','B2yy','A3xx','A3yy',
 SM = np.array([[1,0,8,0,2,4,0,0,4,8,0,0,0,0,8,16,0,0,8,0,0,0],[0,1,8,0,0,0,2,4,0,0,0,4,8,0,8,16,0,0,0,0,8,0]],float)
 
 class HELD:
-    def __init__(self, ideal, a, L, sublattice):
+    def __init__(self, ideal, a, L, sublattice, reference_positions=None, align=False):
         self.ideal=np.asarray(ideal,float); self.L=L; self.n=len(ideal)
+        self.reference = self.ideal.copy() if reference_positions is None else np.asarray(reference_positions,float).copy()
+        if self.reference.shape != self.ideal.shape or not np.isfinite(self.reference).all(): raise ValueError("Invalid reference positions")
+        self.align = align
         sub=np.asarray(sublattice,int)
         if L/a < 4 or set(sub)!= {0,1}: raise ValueError('Invalid B2 geometry')
         tree=cKDTree(np.mod(self.ideal,L),boxsize=L)
@@ -33,6 +36,9 @@ class HELD:
                     self.terms.append((3*ii[keep]+x,jj[keep],y,col[keep],ss[keep,x]*ss[keep,y]))
     def matrix(self, positions):
         u=np.asarray(positions)-self.ideal; u-=self.L*np.rint(u/self.L)
+        if self.align: u-=u.mean(axis=0)
+        u-=self.reference-self.ideal
+        u-=self.L*np.rint(u/self.L)
         U=np.zeros((3*self.n,22))
         for i,j,y,c,s in self.terms: np.add.at(U,(i,c),s*u[j,y])
         return U

@@ -6,12 +6,14 @@ from phonopy.structure.atoms import PhonopyAtoms
 from .HELD import HELD, LABELS, SM
 
 class BvK:
-    def __init__(self, a, n=4, mesh=(20,20,20), frequency_tol=1e-4):
+    def __init__(self, a, n=4, mesh=(20,20,20), frequency_tol=1e-4, masses=(58.690,47.880)):
         if n < 4 or a <= 0 or min(mesh)<1 or frequency_tol<=0:
             raise ValueError('Invalid B2 geometry or mesh settings')
         self.mesh = tuple(mesh)
         self.tol = frequency_tol
-        unit = PhonopyAtoms(symbols=['Ni','Ti'], masses=[58.690,47.880], cell=a*np.eye(3), scaled_positions=[[0,0,0],[.5,.5,.5]])
+        masses=np.asarray(masses,float)
+        if masses.shape!=(2,) or not np.isfinite(masses).all() or np.any(masses<=0): raise ValueError("Invalid masses")
+        unit = PhonopyAtoms(symbols=['Ni','Ti'], masses=masses, cell=a*np.eye(3), scaled_positions=[[0,0,0],[.5,.5,.5]])
         self.phonon = Phonopy(unit, supercell_matrix=n*np.eye(3,dtype=int), primitive_matrix=np.eye(3))
         xyz = np.mod(self.phonon.supercell.positions,n*a)
         sub = np.array([0 if s=='Ni' else 1 for s in self.phonon.supercell.symbols])
