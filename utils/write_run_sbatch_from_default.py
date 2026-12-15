@@ -10,30 +10,42 @@ def generate_run_sbatch_lines(simulation_path, executable, options_dict):
     for key, value in options_dict.items():
         lines.append("#SBATCH " + str(key) + " " + value + str('\n'))
     lines.append("export SLURM_CPU_BIND=\"cores\"" + str('\n'))
-    first  = "srun " + simulation_path + executable + " "
+    first = "srun " + simulation_path + executable + " "
     lines.append(first + 'inputc' + " > " + 'output.txt')
     return lines
 
+
 def generate_run_sbatch_from_default(**kwargs):
-    slurm_options_dictionary = { '-A' : 'm3766_g',
-                          '-C' : 'gpu',
-                          '-q' : 'shared',
-                          '-t' : '06:00:00',
-                          '-c' : '32',
-             '--gpus-per-task=1' : '',
-  #         '--ntasks-per-node' : '4',
-                          '-n' : '1'
-                         }
+    slurm_options_dictionary = {
+        '-A': 'm3766_g',
+        '-C': 'gpu',
+        '-q': 'shared',
+        '-t': '06:00:00',
+        '-c': '32',
+        '--gpus-per-task=1': '',
+        # '--ntasks-per-node': '4',
+        '-n': '1'
+    }
+
     for key, value in kwargs.items():
-        slurm_options_dictionary[key] = value 
+        slurm_options_dictionary[key] = value
+
     return slurm_options_dictionary
-    
+
+
 def write_run_sbatch_from_default(simulation_path, executable, **kwargs):
     slurm_options_dict = generate_run_sbatch_from_default(**kwargs)
-    run_sbatch_lines = generate_run_sbatch_lines(simulation_path, executable, options_dict=slurm_options_dict)
-    f = open(simulation_path+"runc.sbatch", "w")
+
+    run_sbatch_lines = generate_run_sbatch_lines(
+        simulation_path,
+        executable,
+        options_dict=slurm_options_dict
+    )
+
+    f = open(simulation_path + "runc.sbatch", "w")
     f.writelines(run_sbatch_lines)
     f.close()
+
 
 def generate_run_sbatch_from_default_jakar(**kwargs):
     """
@@ -46,6 +58,7 @@ def generate_run_sbatch_from_default_jakar(**kwargs):
         "--account": "jakar_partner_physj",
         "--qos": "jakar_medium_physj",
         "--partition": "medium",
+        "--exclude": "cnode039",
         "--nodes": "1",
         "--ntasks-per-node": "1",
         "--cpus-per-task": "2",
@@ -154,6 +167,7 @@ def write_run_sbatch_from_default_jakar(
     with open(f"{simulation_path.rstrip('/')}/{output_filename}", "w") as f:
         f.writelines(run_sbatch_lines)
 
+
 def write_run_sbatch_from_default_mac(
     simulation_path,
     executable,
@@ -169,6 +183,7 @@ def write_run_sbatch_from_default_mac(
     options = {
         "nproc": 4
     }
+
     options.update(kwargs)
 
     nproc = int(options["nproc"])
@@ -190,7 +205,6 @@ def write_run_sbatch_from_default_mac(
     output_file.chmod(0o755)
 
 
-
 def write_run_sbatch_from_default_jakar_lammps(
     simulation_path,
     executable,
@@ -208,6 +222,7 @@ def write_run_sbatch_from_default_jakar_lammps(
         "account": "jakar_partner_physj",
         "qos": "jakar_medium_physj",
         "partition": "medium",
+        "exclude": "cnode039",
         "time": "06:00:00",
         "mem": "8G",
         "job_name": "NiTi",
@@ -230,6 +245,7 @@ def write_run_sbatch_from_default_jakar_lammps(
         f'#SBATCH --account={options["account"]}\n',
         f'#SBATCH --qos={options["qos"]}\n',
         f'#SBATCH --partition={options["partition"]}\n',
+        f'#SBATCH --exclude={options["exclude"]}\n',
         "#SBATCH --nodes=1\n",
         f"#SBATCH --ntasks={nproc}\n",
         "#SBATCH --cpus-per-task=1\n",
@@ -261,3 +277,4 @@ def write_run_sbatch_from_default_jakar_lammps(
         f.writelines(lines)
 
     output_file.chmod(0o755)
+
