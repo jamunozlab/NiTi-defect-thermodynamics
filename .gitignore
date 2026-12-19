@@ -23,3 +23,10 @@ output.txt
 # Generated analysis results
 dataframes/*_vacancy_energies.csv
 /diego_dat/
+
+# Thermodynamic datasets downloaded from Zenodo
+/zenodo_thermodynamics/
+
+# Jupyter notebook checkpoints
+.ipynb_checkpoints/
+/zenodo_thermodynamics/

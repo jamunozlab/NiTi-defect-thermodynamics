@@ -1,0 +1,52 @@
+Exists: /Users/jamunoz/Documents/GitHub/NiTi-defect-thermodynamics/simulations/simulation002296/held.npz
+Exists: /Users/jamunoz/Documents/GitHub/NiTi-defect-thermodynamics/simulations/simulation002297/held.npz
+Exists: /Users/jamunoz/Documents/GitHub/NiTi-defect-thermodynamics/simulations/simulation002298/held.npz
+Exists: /Users/jamunoz/Documents/GitHub/NiTi-defect-thermodynamics/simulations/simulation002299/held.npz
+Exists: /Users/jamunoz/Documents/GitHub/NiTi-defect-thermodynamics/simulations/simulation002300/held.npz
+Exists: /Users/jamunoz/Documents/GitHub/NiTi-defect-thermodynamics/simulations/simulation002301/held.npz
+Exists: /Users/jamunoz/Documents/GitHub/NiTi-defect-thermodynamics/simulations/simulation002302/held.npz
+Exists: /Users/jamunoz/Documents/GitHub/NiTi-defect-thermodynamics/simulations/simulation002303/held.npz
+Exists: /Users/jamunoz/Documents/GitHub/NiTi-defect-thermodynamics/simulations/simulation002304/held.npz
+Exists: /Users/jamunoz/Documents/GitHub/NiTi-defect-thermodynamics/simulations/simulation002305/held.npz
+Exists: /Users/jamunoz/Documents/GitHub/NiTi-defect-thermodynamics/simulations/simulation002306/held.npz
+Exists: /Users/jamunoz/Documents/GitHub/NiTi-defect-thermodynamics/simulations/simulation002307/held.npz
+Exists: /Users/jamunoz/Documents/GitHub/NiTi-defect-thermodynamics/simulations/simulation002308/held.npz
+Exists: /Users/jamunoz/Documents/GitHub/NiTi-defect-thermodynamics/simulations/simulation002309/held.npz
+Exists: /Users/jamunoz/Documents/GitHub/NiTi-defect-thermodynamics/simulations/simulation002310/held.npz
+Exists: /Users/jamunoz/Documents/GitHub/NiTi-defect-thermodynamics/simulations/simulation002311/held.npz
+Exists: /Users/jamunoz/Documents/GitHub/NiTi-defect-thermodynamics/simulations/simulation002312/held.npz
+Exists: /Users/jamunoz/Documents/GitHub/NiTi-defect-thermodynamics/simulations/simulation002313/held.npz
+Exists: /Users/jamunoz/Documents/GitHub/NiTi-defect-thermodynamics/simulations/simulation002314/held.npz
+Exists: /Users/jamunoz/Documents/GitHub/NiTi-defect-thermodynamics/simulations/simulation002315/held.npz
+Exists: /Users/jamunoz/Documents/GitHub/NiTi-defect-thermodynamics/simulations/simulation002316/held.npz
+Exists: /Users/jamunoz/Documents/GitHub/NiTi-defect-thermodynamics/simulations/simulation002317/held.npz
+Exists: /Users/jamunoz/Documents/GitHub/NiTi-defect-thermodynamics/simulations/simulation002318/held.npz
+Exists: /Users/jamunoz/Documents/GitHub/NiTi-defect-thermodynamics/simulations/simulation002319/held.npz
+Exists: /Users/jamunoz/Documents/GitHub/NiTi-defect-thermodynamics/simulations/simulation002320/held.npz
+Exists: /Users/jamunoz/Documents/GitHub/NiTi-defect-thermodynamics/simulations/simulation002321/held.npz
+Exists: /Users/jamunoz/Documents/GitHub/NiTi-defect-thermodynamics/simulations/simulation002322/held.npz
+Exists: /Users/jamunoz/Documents/GitHub/NiTi-defect-thermodynamics/simulations/simulation002323/held.npz
+Exists: /Users/jamunoz/Documents/GitHub/NiTi-defect-thermodynamics/simulations/simulation002324/held.npz
+Exists: /Users/jamunoz/Documents/GitHub/NiTi-defect-thermodynamics/simulations/simulation002325/held.npz
+Exists: /Users/jamunoz/Documents/GitHub/NiTi-defect-thermodynamics/simulations/simulation002326/held.npz
+Exists: /Users/jamunoz/Documents/GitHub/NiTi-defect-thermodynamics/simulations/simulation002327/held.npz
+Exists: /Users/jamunoz/Documents/GitHub/NiTi-defect-thermodynamics/simulations/simulation002328/held.npz
+Exists: /Users/jamunoz/Documents/GitHub/NiTi-defect-thermodynamics/simulations/simulation002329/held.npz
+Exists: /Users/jamunoz/Documents/GitHub/NiTi-defect-thermodynamics/simulations/simulation002330/held.npz
+Exists: /Users/jamunoz/Documents/GitHub/NiTi-defect-thermodynamics/simulations/simulation002331/held.npz
+Exists: /Users/jamunoz/Documents/GitHub/NiTi-defect-thermodynamics/simulations/simulation002332/held.npz
+Exists: /Users/jamunoz/Documents/GitHub/NiTi-defect-thermodynamics/simulations/simulation002333/held.npz
+Exists: /Users/jamunoz/Documents/GitHub/NiTi-defect-thermodynamics/simulations/simulation002334/held.npz
+simulation002335 thermal_mean (22, 491) RMSE 0.29754707617281406 static RMS 0.046250575171091206
+simulation002336 thermal_mean (22, 491) RMSE 0.29792495349772335 static RMS 0.04667755247239684
+simulation002337 thermal_mean (22, 491) RMSE 0.2960320982857843 static RMS 0.04679687414972853
+simulation002338 thermal_mean (22, 491) RMSE 0.2951818952455329 static RMS 0.04764158796556719
+simulation002339 thermal_mean (22, 491) RMSE 0.2921673572049667 static RMS 0.04799687008356898
+simulation002340 thermal_mean (22, 491) RMSE 0.29712088766313594 static RMS 0.04828975555559708
+simulation002341 thermal_mean (22, 491) RMSE 0.2981583744265059 static RMS 0.04856532814670205
+simulation002342 thermal_mean (22, 491) RMSE 0.2937127261933895 static RMS 0.04906103965242715
+simulation002343 thermal_mean (22, 491) RMSE 0.2994343645798994 static RMS 0.04989348728965484
+simulation002344 thermal_mean (22, 491) RMSE 0.2989626997352847 static RMS 0.050171958628550936
+simulation002345 thermal_mean (22, 491) RMSE 0.2934870378907614 static RMS 0.0509532324221343
+simulation002346 thermal_mean (22, 491) RMSE 0.3018371282680671 static RMS 0.05116809943742286
+simulation002347 thermal_mean (22, 491) RMSE 0.30001357345309804 static RMS 0.05157769278940668

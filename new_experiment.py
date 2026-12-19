@@ -41,83 +41,45 @@ if __name__ == "__main__":
 
     #### SCRIPT SHOULD BE BELOW ####
 
-    # HELD / BvK+ Ni50Ti50 with 1% Ni vacancies
-
-    system_size = 10
     temperatures = [300, 400, 500, 600]
-    random_seed = 12345
-
-    timestep = 0.005
-    ntimesteps = 1_000_000
-    logstep = 1000
-    dumpstep = 2000
-    tdamp = 0.5
-
-    nproc = 2
 
     lattice_parameters = [
         round(2.94 + 0.01 * i, 2)
         for i in range(13)
     ]
 
-    if submit_job:
-        raise RuntimeError(
-            "Generate this plex using --test, "
-            "then launch the parallel queue."
-        )
+    sbatch_options_dict = {
+        "nproc": 2,
+    }
 
     for temperature in temperatures:
 
         simulation_ids = []
 
         experiment_description = (
-            "HELD / BvK+ Ni50Ti50 with Ni vacancies\n"
-            f"Temperature: {temperature} K\n"
-            "Parent composition: Ni50Ti50\n"
-            "Defects: 20 Ni vacancies\n"
-            "Vacancy concentration: 1% of all sites\n"
-            "Vacancy concentration: 2% of Ni sublattice\n"
-            "Ni atoms: 980\n"
-            "Ti atoms: 1000\n"
-            "Total atoms: 1980\n"
-            f"Supercell: {system_size} x "
-            f"{system_size} x {system_size}\n"
-            f"Lattice parameters: {lattice_parameters}\n"
-            f"Timestep: {timestep} ps\n"
-            f"Production steps: {ntimesteps}\n"
-            f"Dump interval: {dumpstep} steps\n"
-            f"Random seed: {random_seed}\n"
-            f"MPI ranks per simulation: {nproc}\n"
+            f"B2 NiTi, 0.5% Ti vacancies (10 vacancies), "
+            f"T = {temperature} K, "
+            f"10x10x10, 5 ns, seed 12345, "
+            f"a = 2.94-3.06 A"
         )
 
         for lattice_parameter in lattice_parameters:
 
             sim_params_dict = {
-                "temperature": temperature,
+                "system_size": 10,
                 "lattice_parameter": lattice_parameter,
-                "system_size": system_size,
-                "timestep": timestep,
-                "ntimesteps": ntimesteps,
-                "logstep": logstep,
-                "dumpstep": dumpstep,
-                "tdamp": tdamp,
-                "atom_type_to_reduce": 1,
+                "temperature": temperature,
+                "random_seed": 12345,
+                "timestep": 0.005,
+                "ntimesteps": 1_000_000,
+                "logstep": 1000,
+                "dumpstep": 2000,
+                "tdamp": 0.5,
                 "reduction_percentage": 0.0,
                 "defect_percentage": 0.0,
-                "atom_type_to_remove": 1,
-                "vacancy_percentage": 2.0,
-                "random_seed": random_seed,
+                "atom_type_to_remove": 2,
+                "vacancy_percentage": 1.0,
             }
-
-            sbatch_options_dict = {
-                "nproc": nproc,
-            }
-
-            print(
-                f"Creating Ni vacancy simulation: "
-                f"T={temperature} K, "
-                f"a={lattice_parameter:.2f} A"
-            )
 
             simulation_id = new_simulation_from_default(
                 default_input_dictionary,
@@ -127,26 +89,23 @@ if __name__ == "__main__":
                 sim_params_dict,
                 sbatch_options_dict,
                 other_files=other_files,
-                submit_job=False,
+                submit_job=submit_job,
             )
 
             simulation_ids.append(simulation_id)
 
         experiment_id = find_next_available_file(
-            "experiment",
-            experiments_path
+            "experiment", experiments_path
         )
 
-        lines = experiment_description + "\n"
+        with open(
+            experiments_path + experiment_id, "w"
+        ) as f:
+            f.write(experiment_description + "\n")
+            for simulation_id in simulation_ids:
+                f.write(simulation_id + "\n")
 
-        for simulation_id in simulation_ids:
-            lines += simulation_id + "\n"
-
-        with open(experiments_path + experiment_id, "x") as f:
-            f.write(lines)
-
-        print(experiment_id)
-        print(simulation_ids)
+        print(f"Created {experiment_id}")
 
     raise SystemExit(0)
 

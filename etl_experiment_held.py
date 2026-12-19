@@ -94,8 +94,17 @@ def process(path,args):
         lookup={tuple(g):i for i,g in enumerate(sites)}
         idx=np.array([lookup[tuple(g%(2*n))] for g in np.rint(2*xyz/a).astype(int)])
         occupied=np.zeros(N,bool); occupied[idx]=True
-        if not np.all(sites[~occupied,0]%2==0) or not np.array_equal(types,sub+1):
-            raise ValueError('Validated vacancy model supports Ni vacancies without antisites only')
+        vacancy_type = int(p['atom_type_to_remove'])
+        if vacancy_type not in (1, 2):
+            raise ValueError('Invalid vacancy species')
+
+        missing_sublattice = sites[~occupied,0] % 2
+
+        if not np.all(missing_sublattice == vacancy_type - 1):
+            raise ValueError('Vacancies on unexpected sublattice')
+
+        if not np.array_equal(types, sub + 1):
+            raise ValueError('Combined vacancies and antisites not validated')
         model=VacancyHELD(sites*a/2,a,L,sites[:,0]%2,idx,ref)
         for k in range(3):
             u=np.zeros_like(xyz); u[:,k]=1
