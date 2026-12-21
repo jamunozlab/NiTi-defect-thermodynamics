@@ -13,14 +13,14 @@ Published datasets (December 8, 2026):
 - [1% complementary antisite pairs](https://doi.org/10.5281/zenodo.24976351): 105 experiments, 1,365 simulations.
 - [Point-defect formation energies](https://doi.org/10.5281/zenodo.24987805): 45 experiments, 378 simulations.
 
-The constitutional-only and 2% complementary-pair datasets are in preparation. Each dataset is a separate record, not a version of another dataset.
+The constitutional-only and vacancy datasets used in the December 2026 analysis are listed in Section 9. Each dataset is a separate record, not a version of another dataset.
 
 ## Workflow
 
 1. Generate atomic configurations, inputs and experiment manifests.
 2. Execute locally with MPI or submit jobs to SLURM.
 3. Extract thermodynamic data into `thermo.npz`, optionally compressing verified raw output.
-4. Fit energy–volume data to a Birch–Murnaghan equation of state (EOS).
+4. Fit energy–volume and pressure–volume data to Birch–Murnaghan equations of state (EOS).
 5. Build experiment-level pandas DataFrames for scientific analysis.
 6. Publish verified datasets on Zenodo.
 7. Offload published raw archives to scratch while retaining analysis data in work.
@@ -110,7 +110,18 @@ git sparse-checkout set utils executables simulations experiments
 git sparse-checkout add models dataframes
 ```
 
-For an existing checkout, use `git pull --ff-only origin main`. Authorized SSH users may set the remote to `git@github.com:jamunozlab/NiTi-defect-thermodynamics.git`.
+For an existing checkout without unpublished local commits, use `git pull --ff-only origin main`. If the working tree is clean but local and remote histories have diverged, fetch and inspect the commits before rebasing:
+
+```bash
+git fetch origin
+git log --oneline --left-right HEAD...origin/main
+git rebase origin/main
+git push origin main
+```
+
+Resolve any conflicts before pushing; use `git rebase --abort` to return to the pre-rebase state if needed. Avoid force-pushing. The December 2026 Jakar configuration excludes problematic nodes `cnode012` and `cnode039`.
+
+ Authorized SSH users may set the remote to `git@github.com:jamunozlab/NiTi-defect-thermodynamics.git`.
 
 Verify configuration:
 
@@ -346,6 +357,60 @@ qta_w
 
 Expected: 2,730 links, no broken links, 1,365 retained NPZ files. For other campaigns use their own manifest IDs and a distinct destination. Scratch is a temporary local cache, not a permanent backup; its retention policy has not been verified. If scratch files are purged, recover them from the published dataset and verify checksums before restoring access. Absolute links are machine-specific; do not assume they will work on another checkout. Packaging utilities that exclude symlinks will omit offloaded archives unless the data are explicitly restored or collected from scratch. Do not republish an offloaded dataset using such a utility without checking archive completeness.
 
+## 9. Vacancy thermodynamics: MJS-E and MJS-P
+
+The December 2026 analysis uses seven independent production datasets with a 2.5 fs integration timestep. Each comprises 105 experiments and 1,365 simulations.
+
+| Dataset | Zenodo record |
+|---|---|
+| Constitutional antisites only | [25223771](https://zenodo.org/records/25223771) |
+| 0.1% Ni vacancies | [25205212](https://zenodo.org/records/25205212) |
+| 0.5% Ni vacancies | [25130079](https://zenodo.org/records/25130079) |
+| 1% Ni vacancies | [25103465](https://zenodo.org/records/25103465) |
+| 0.1% Ti vacancies | [25400841](https://zenodo.org/records/25400841) |
+| 0.5% Ti vacancies | [25343156](https://zenodo.org/records/25343156) |
+| 1% Ti vacancies | [25296370](https://zenodo.org/records/25296370) |
+
+The grid comprises seven nominal Ni compositions (49–52 at.% in increments of 0.5), five temperatures (200–600 K in increments of 100 K), three random seeds, and 13 lattice parameters (2.94–3.06 Å). The supercell contains 16,000 lattice sites. Vacancy percentages refer to all lattice sites. Composition in the analysis is the actual Ni atomic fraction after vacancy removal. Older 5 fs campaigns are excluded.
+
+### Data organization
+
+Extract the compact thermodynamic archives into separate `zenodo_thermodynamics/record_<ID>/` directories, retaining the original directory structure and metadata. The local data directory is excluded from Git through `.gitignore`. The seven campaigns contain 9,555 thermodynamic NPZ files and 9,555 parameter JSON files, yielding 735 seed-level EOS fits and 245 averaged states.
+
+```bash
+find zenodo_thermodynamics -name thermo.npz | wc -l
+find zenodo_thermodynamics -name simulation_parameters.json | wc -l
+git check-ignore -v zenodo_thermodynamics/
+```
+
+### Equations of state and thermodynamic properties
+
+The analysis averages the latter half of each thermodynamic series and independently fits energy–volume and pressure–volume data to Birch–Murnaghan equations of state. Energy and volume are normalized per occupied atom; the conventional cubic lattice parameter is reconstructed using the number of B2 cells.
+
+- **MJS-E:** equilibrium volume is obtained from the minimum of the mean internal energy U(V,T), and the modulus from its curvature. This modulus is not generally the isothermal bulk modulus at finite temperature.
+- **MJS-P:** equilibrium volume is obtained from P(V,T)=0, and the isothermal bulk modulus from B_T = -V (dP/dV)_T. Pressure is converted from bar to GPa. This is the preferred method for the manuscript.
+
+The MJS Debye-temperature and vibrational-entropy functions in `models/bm_eos.py` are used to estimate vibrational entropy. The internal energy is evaluated at the selected equilibrium volume. The default free-energy estimate is U - T S_vib; ideal sublattice configurational entropy and the corresponding total estimate are retained separately. This is a model-based estimate, not thermodynamic integration.
+
+### Reproducibility and publication figures
+
+| Tracked path | Contents |
+|---|---|
+| [analysis_MJS_Zenodo/simulation_means.csv](analysis_MJS_Zenodo/simulation_means.csv) | Extracted simulation averages |
+| [analysis_MJS_Zenodo/](analysis_MJS_Zenodo/) | Energy-based seed fits, composition summaries and figures |
+| [analysis_MJS_P_Zenodo/](analysis_MJS_P_Zenodo/) | Pressure-based seed fits, composition summaries and figures |
+| [analysis_MJS_P_Zenodo/derivatives/](analysis_MJS_P_Zenodo/derivatives/) | Thermal, composition and vacancy derivatives, seed-level results and figures |
+
+The tracked CSV files allow analysis and figure regeneration without downloading Zenodo archives or running LAMMPS. The publication notebooks should also be tracked to make the complete plotting workflow directly executable. At the December 21 checkpoint, the output directories were present on GitHub but the standalone publication notebooks were not present at the repository root.
+
+Figures are generated independently for Ni and Ti vacancies and for each property, allowing assembly in LaTeX. Error bars represent sample standard deviations across three seeds. The 200 K data are retained in the analysis tables but omitted from publication figures because B2 stability is not assumed at this temperature.
+
+### Thermoelastic derivatives
+
+The MJS-P analysis also estimates the linear thermal expansion coefficient, alpha_L = d ln(a)/dT, and the temperature derivative of the isothermal bulk modulus over 300–600 K. For cubic cells, alpha_V = 3 alpha_L. These are effective temperature slopes over the sampled interval, not instantaneous derivatives. Composition and vacancy sensitivities are also retained in the derivative tables. Comparisons at fixed actual composition can involve changes in constitutional antisite populations.
+
+The calculated thermal expansion is positive and the bulk modulus decreases with temperature. Both the thermal expansion coefficient and bulk modulus exhibit maxima near equiatomic composition in the vacancy-free reference. Ti vacancies appear to suppress thermal expansion more strongly than Ni vacancies near equiatomic composition. A possible crossover in the effect of Ti vacancies on thermal softening near 51 at.% Ni warrants further investigation. These trends are simulation results, not experimental validation.
+
 ## Validation and performance (December 2026)
 
 Cross-platform integration commit `e3caa4f` was tested with 13 Ni52Ti48 configurations at 600 K on both platforms. Initial and step-500 thermodynamic values agreed to reported precision for the 3.00 Å configuration; this is not full trajectory or bitwise reproducibility validation.
@@ -363,7 +428,7 @@ The first production plex completed all 1,365 simulations and the final ETL prod
 
 The first production offload on December 8 migrated 2,730 files (24,593,805,170 logical bytes; 22.90 GiB) in 12m 21s. Post-operation checks found 2,730 symbolic links, no broken links and 1,365 retained NPZ files. Scratch usage was approximately 23 GiB. Work quota usage fell from 47.35G to 26.34G while the second plex was running. These are net quota measurements, not a controlled storage benchmark. The individual destination checksums have not been independently re-audited after migration.
 
-The second production plex (2% complementary pairs) uses Jakar experiments 000108–000212 and simulations 001400–002764. At the last December 8 checkpoint, 50 jobs were running and 83 pending; final completion and final ETL remain to be verified. The constitutional-only Mac campaign uses experiments 000065–000169 and its Zenodo upload is in progress. IDs are checkout-local.
+The second production plex (2% complementary pairs) uses Jakar experiments 000108–000212 and simulations 001400–002764. At the last December 8 checkpoint, 50 jobs were running and 83 pending; final completion and final ETL remain to be verified. The constitutional-only Mac campaign uses experiments 000065–000169; the published reference used in the vacancy analysis is listed in Section 9. IDs are checkout-local.
 
 ## Generated data and reproducibility
 
