@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Extract thermodynamics and optionally archive completed LAMMPS output."""
+"""Extract default or custom thermodynamics and archive completed LAMMPS output."""
 import gzip
 import json
 import os
@@ -10,6 +10,7 @@ from pathlib import Path
 import numpy as np
 
 COLUMNS = ('Step', 'Temp', 'E_pair', 'E_mol', 'TotEng', 'Press')
+REQUIRED_COLUMNS = ('Step', 'Temp', 'TotEng', 'Press')
 
 
 def open_log(path):
@@ -19,50 +20,77 @@ def open_log(path):
     return gzip.open(str(path) + '.gz', 'rt')
 
 
-def read_thermo(simulation_path, output_filename='log.lammps'):
+def read_thermo_data(simulation_path, output_filename='log.lammps'):
+    """Read the last production thermo table, preserving recorded columns."""
     tables = []
-    rows = indices = None
+    rows = columns = None
     in_run = False
     with open_log(Path(simulation_path) / output_filename) as log:
         for line in log:
             parts = line.split()
             if parts and parts[0] == 'run' and len(parts) >= 2:
                 in_run = True
-                rows = indices = None
+                rows = columns = None
                 continue
-            if in_run and all(name in parts for name in COLUMNS):
-                indices = [parts.index(name) for name in COLUMNS]
-                rows = []
-                tables.append(rows)
+            if line.strip().startswith('Loop time of'):
+                rows = columns = None
+                in_run = False
+                continue
+            if not in_run:
+                continue
+            if parts and parts[0] == 'Step':
+                rows = columns = None
+                if (all(name in parts for name in REQUIRED_COLUMNS)
+                    and ('PotEng' in parts or all(name in parts for name in ('E_pair', 'E_mol')))):
+                    columns = tuple(parts)
+                    rows = []
+                    tables.append((columns, rows))
                 continue
             if rows is None:
                 continue
-            if line.strip().startswith('Loop time of'):
-                rows = indices = None
-                in_run = False
-                continue
             try:
-                rows.append([float(parts[i]) for i in indices])
+                if len(parts) != len(columns):
+                    raise ValueError
+                rows.append([float(value) for value in parts])
             except (ValueError, IndexError):
-                rows = indices = None
-    if not tables or not tables[-1]:
+                rows = columns = None
+    if not tables or not tables[-1][1]:
         raise ValueError('No production run thermo table found')
-    return np.asarray(tables[-1], dtype=float)
+    columns, rows = tables[-1]
+    table = np.asarray(rows, dtype=float)
+    if not np.isfinite(table).all():
+        raise ValueError('Nonfinite production thermo data')
+    data = {name: table[:, i] for i, name in enumerate(columns)}
+    for name in ('Step', 'Atoms'):
+        if name in data:
+            if not np.all(data[name] == np.rint(data[name])):
+                raise ValueError(f'Noninteger {name} values')
+            data[name] = data[name].astype(np.int64)
+    if np.any(np.diff(data['Step']) <= 0):
+        raise ValueError('Nonmonotonic production timesteps')
+    if 'PotEng' not in data:
+        data['PotEng'] = data['E_pair'] + data['E_mol']
+    if 'KinEng' not in data:
+        data['KinEng'] = data['TotEng'] - data['PotEng']
+    return data
+
+
+def read_thermo(simulation_path, output_filename='log.lammps'):
+    """Legacy six-column interface; unavailable components are NaN."""
+    data = read_thermo_data(simulation_path, output_filename)
+    missing = np.full(len(data['Step']), np.nan)
+    return np.column_stack([data.get(name, missing) for name in COLUMNS])
 
 
 def get_thermo_scalars_from_lammps_log_file(scalar, simulation_path, output_filename='log.lammps'):
-    if scalar not in COLUMNS:
-        raise ValueError(f'Unknown scalar: {scalar}')
-    result = read_thermo(simulation_path, output_filename)[:, COLUMNS.index(scalar)]
-    return result.astype(np.int64) if scalar == 'Step' else result
+    data = read_thermo_data(simulation_path, output_filename)
+    if scalar not in data:
+        raise ValueError(f'Scalar unavailable: {scalar}. Available scalars: {", ".join(data)}')
+    return data[scalar]
 
 
 def etl(simulation_path, input_filename='inputc', output_filename='log.lammps', verbose=False):
-    table = read_thermo(simulation_path, output_filename)
-    data = {name: table[:, i] for i, name in enumerate(COLUMNS)}
-    data['Step'] = data['Step'].astype(np.int64)
-    data['PotEng'] = data['E_pair'] + data['E_mol']
-    data['KinEng'] = data['TotEng'] - data['PotEng']
+    data = read_thermo_data(simulation_path, output_filename)
     output = Path(simulation_path) / 'thermo.npz'
     with tempfile.NamedTemporaryFile(dir=output.parent, suffix='.npz', delete=False) as tmp:
         temp = Path(tmp.name)
@@ -76,21 +104,21 @@ def etl(simulation_path, input_filename='inputc', output_filename='log.lammps', 
     finally:
         temp.unlink(missing_ok=True)
     if verbose:
-        print(f'Saved {len(table)} thermo records to {output}')
+        print(f"Saved {len(data['Step'])} thermo records to {output}")
+        print(f"Columns: {', '.join(data)}")
     return output
 
 
 def require_completed(path, output_filename='log.lammps'):
     path = Path(path)
-    # Require the final LAMMPS wall-time message, not merely a thermo table.
     with open_log(path / 'output.txt') as stream:
         lines = [line.strip() for line in stream if line.strip()]
     if not lines or not lines[-1].startswith('Total wall time:') or 'All done' not in lines:
         raise ValueError('Simulation has no final completion marker')
     with (path / 'simulation_parameters.json').open() as stream:
         expected = int(json.load(stream)['ntimesteps'])
-    table = read_thermo(path, output_filename)
-    if table[-1, 0] != expected or not np.isfinite(table).all():
+    data = read_thermo_data(path, output_filename)
+    if data['Step'][-1] != expected or not all(np.isfinite(values).all() for values in data.values()):
         raise ValueError('Incomplete or nonfinite production thermo data')
 
 
