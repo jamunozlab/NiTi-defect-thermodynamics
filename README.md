@@ -6,14 +6,51 @@ The experiment defines what to calculate, configuration defines where to calcula
 
 ## Research datasets
 
-The computational datasets associated with this repository are available through the [Thermodynamics of Point Defects in NiTi](https://zenodo.org/communities/niti-defect-thermodynamics) Zenodo community.
+All datasets are available through the [Thermodynamics of Point Defects in NiTi](https://zenodo.org/communities/niti-defect-thermodynamics) Zenodo community.
 
-Published datasets (December 8, 2026):
+### Revised production campaign (2.5 fs timestep)
 
-- [1% complementary antisite pairs](https://doi.org/10.5281/zenodo.24976351): 105 experiments, 1,365 simulations.
-- [Point-defect formation energies](https://doi.org/10.5281/zenodo.24987805): 45 experiments, 378 simulations.
+Completed and published on December 23, 2026. Each plex contains 105 experiments and 1,365 simulations.
 
-The constitutional-only and vacancy datasets used in the December 2026 analysis are listed in Section 9. Each dataset is a separate record, not a version of another dataset.
+| Dataset | Zenodo DOI | Jakar experiment IDs | Jakar simulation IDs |
+|---|---|---|---|
+| Constitutional antisites only | [10.5281/zenodo.25223771](https://doi.org/10.5281/zenodo.25223771) | 000739–000843 | 009591–010955 |
+| 0.1% Ni vacancies | [10.5281/zenodo.25205212](https://doi.org/10.5281/zenodo.25205212) | 000634–000738 | 008226–009590 |
+| 0.5% Ni vacancies | [10.5281/zenodo.25130079](https://doi.org/10.5281/zenodo.25130079) | 000529–000633 | 006861–008225 |
+| 1% Ni vacancies | [10.5281/zenodo.25103465](https://doi.org/10.5281/zenodo.25103465) | 000424–000528 | 005496–006860 |
+| 0.1% Ti vacancies | [10.5281/zenodo.25400841](https://doi.org/10.5281/zenodo.25400841) | 001054–001158 | 013686–015050 |
+| 0.5% Ti vacancies | [10.5281/zenodo.25343156](https://doi.org/10.5281/zenodo.25343156) | 000949–001053 | 012321–013685 |
+| 1% Ti vacancies | [10.5281/zenodo.25296370](https://doi.org/10.5281/zenodo.25296370) | 000844–000948 | 010956–012320 |
+| 1% complementary antisite pairs | [10.5281/zenodo.25437066](https://doi.org/10.5281/zenodo.25437066) | 001159–001263 | 015051–016415 |
+| 2% complementary antisite pairs | [10.5281/zenodo.25497890](https://doi.org/10.5281/zenodo.25497890) | 001264–001368 | 016416–017780 |
+| 3% complementary antisite pairs | [10.5281/zenodo.25548096](https://doi.org/10.5281/zenodo.25548096) | 001369–001473 | 017781–019145 |
+
+The 1% Ni vacancy link refers to the updated record used in the MJS-P analysis (the earlier record is [25096389](https://zenodo.org/records/25096389)). The ten plexes represent distinct scientific datasets, not successive versions of one dataset.
+
+| Campaign statistic | Total |
+|---|---:|
+| Published production plexes | 10 |
+| Independent EOS experiments | 1,050 |
+| Production simulations | 13,650 |
+| MD integration steps | 409,500,000 |
+| Aggregate MD duration | 1.023750 µs |
+| Thermodynamic records | 423,150 |
+| Scheduled trajectory configurations | 423,150 |
+| Published data volume | Approximately 200 GB |
+
+The aggregate duration is the sum over independent simulations, not a single continuous trajectory. All ten plexes completed ETL and publication. The scheduled trajectory count is based on the output interval; it is not an independent audit of every archive member.
+
+### Earlier datasets
+
+| Dataset | Zenodo DOI |
+|---|---|
+| Constitutional antisites only (5 fs) | [10.5281/zenodo.24989004](https://doi.org/10.5281/zenodo.24989004) |
+| 1% complementary antisite pairs (5 fs) | [10.5281/zenodo.24976351](https://doi.org/10.5281/zenodo.24976351) |
+| 2% complementary antisite pairs (5 fs) | [10.5281/zenodo.24991783](https://doi.org/10.5281/zenodo.24991783) |
+| 3% complementary antisite pairs (5 fs) | [10.5281/zenodo.25031332](https://doi.org/10.5281/zenodo.25031332) |
+| Point-defect formation energies | [10.5281/zenodo.24987805](https://doi.org/10.5281/zenodo.24987805) |
+
+The earlier 5 fs EOS campaigns are retained for provenance but excluded from the revised production analysis because numerical integration instabilities were observed in defective configurations. The separate formation-energy dataset contains 45 experiments and 378 simulations and is not included in the revised campaign totals.
 
 ## Workflow
 
@@ -21,36 +58,41 @@ The constitutional-only and vacancy datasets used in the December 2026 analysis 
 2. Execute locally with MPI or submit jobs to SLURM.
 3. Extract thermodynamic data into `thermo.npz`, optionally compressing verified raw output.
 4. Fit energy–volume and pressure–volume data to Birch–Murnaghan equations of state (EOS).
-5. Build experiment-level pandas DataFrames for scientific analysis.
+5. Build experiment-level summaries and calculate thermodynamic properties.
 6. Publish verified datasets on Zenodo.
-7. Offload published raw archives to scratch while retaining analysis data in work.
+7. Archive published simulations to scratch, retaining experiment manifests in work.
 
 ## Requirements and repository layout
 
-Python 3, NumPy, pandas, SciPy, Matplotlib; MPI-enabled LAMMPS with MEAM support; SLURM on Jakar. Jupyter is optional. NumPy alone suffices for generation and ETL.
+Python 3, NumPy, pandas, SciPy, Matplotlib; MPI-enabled LAMMPS with MEAM support; SLURM on Jakar. Jupyter is optional. NumPy suffices for generation and basic ETL.
 
 ```text
-new_experiment.py                 # Single experiment
-new_experiment_plex.py            # Collection of antisite EOS experiments
-etl_experiment_lammps.py          # Extraction and optional compression
-offload_experiment_raw.py         # Verified raw archive migration
-upload_plex_to_zenodo.py          # Dataset packaging and upload
-build_dataframe.py                # Experiment-level EOS summaries
+new_experiment.py                  # Single experiment
+new_experiment_plex.py             # Antisite EOS plex
+new_experiment_vacancy_plex.py     # Vacancy EOS plex
+etl_experiment_lammps.py           # Extraction and optional compression
+offload_experiment_raw.py          # Verified per-file migration
+archive_experiment_plex.py         # Complete plex archival
+upload_plex_to_zenodo.py           # Dataset packaging and upload
+build_dataframe.py                 # Experiment-level EOS summaries
 UTEP_LAMMPS_experiment_analysis.ipynb
-models/bm_eos.py                  # LammpsExperiment and EOS
-utils/config.py                   # Backend, paths, executable
+models/bm_eos.py                   # EOS and MJS models
+utils/config.py                    # Backend, paths, executable
 utils/default_dictionaries.py
 utils/new_simulation_from_default.py
 utils/write_input_from_default.py
 utils/write_run_sbatch_from_default.py
 utils/lammps_etl_utils.py
-executables/                      # MEAM files and local executable link
-simulations/                      # Generated simulation directories
-experiments/                      # Generated experiment manifests
-dataframes/                       # Processed experiment summaries
+executables/                       # MEAM files and local executable link
+simulations/                       # Generated simulation directories
+experiments/                       # Generated experiment manifests
+dataframes/                        # Processed experiment summaries
+analysis_MJS_Zenodo/               # Energy-based analysis
+analysis_MJS_P_Zenodo/             # Pressure-based analysis
+analysis_HELD/                     # Lattice-dynamics analysis outputs
 ```
 
-On macOS, activate an existing environment (e.g. `conda activate moga`) and install dependencies as needed. On Jakar:
+On macOS, activate an existing environment (e.g. `conda activate moga`). On Jakar:
 
 ```bash
 mkdir -p /work/$USER/niti_defects
@@ -96,6 +138,7 @@ The explicit MPI transport resolved hangs observed with the default transport. S
 | mem | 8G |
 | time | 06:00:00 |
 | job_name | NiTi |
+| exclude | cnode012,cnode039 |
 
 These are project-specific settings. Override through `sbatch_options_dict`; the launcher supports 1–40 ranks on one node. SLURM controls concurrency.
 
@@ -106,43 +149,24 @@ cd /work/$USER/niti_defects
 git clone --depth 1 --filter=blob:none --sparse https://github.com/jamunozlab/NiTi-defect-thermodynamics.git
 cd NiTi-defect-thermodynamics
 git sparse-checkout set utils executables simulations experiments
-# Include analysis files when needed:
-git sparse-checkout add models dataframes
+git sparse-checkout add models dataframes  # when needed
 ```
 
-For an existing checkout without unpublished local commits, use `git pull --ff-only origin main`. If the working tree is clean but local and remote histories have diverged, fetch and inspect the commits before rebasing:
-
-```bash
-git fetch origin
-git log --oneline --left-right HEAD...origin/main
-git rebase origin/main
-git push origin main
-```
-
-Resolve any conflicts before pushing; use `git rebase --abort` to return to the pre-rebase state if needed. Avoid force-pushing. The December 2026 Jakar configuration excludes problematic nodes `cnode012` and `cnode039`.
-
- Authorized SSH users may set the remote to `git@github.com:jamunozlab/NiTi-defect-thermodynamics.git`.
-
-Verify configuration:
-
-```bash
-python - <<'PY'
-from utils.config import backend, home_path, lammps_executable_path
-print(backend, home_path, lammps_executable_path)
-print(lammps_executable_path.is_file())
-PY
-```
+For an existing checkout without unpublished local commits, use `git pull --ff-only origin main`. If histories diverge, fetch and inspect `git log --oneline --left-right HEAD...origin/main` before deciding whether to rebase. Avoid force-pushing. Authorized SSH users may set the remote to `git@github.com:jamunozlab/NiTi-defect-thermodynamics.git`.
 
 ## 1. Generate and run an experiment
 
-Edit the scientific section of `new_experiment.py` between the script markers. Each call to `new_simulation_from_default` generates a numbered directory; the experiment manifest lists its simulation IDs.
+**Important post-campaign limitation:** simulation IDs are currently allocated using existing directory names. Archival removes those directories. Do not generate new simulations in the Jakar production checkout until persistent ID allocation is implemented or the numbering is otherwise safely advanced. The next unused IDs after the December 23 campaign are `simulation019146` and `experiment001474`. Retain manifests to preserve the historical mapping. IDs are checkout-local.
+
+Edit the scientific section of `new_experiment.py`. Each call to `new_simulation_from_default` generates a numbered directory; the experiment manifest lists its simulation IDs.
 
 | Parameter | Meaning |
 |---|---|
 | temperature | Target temperature (K) |
-| timestep | Integration timestep (ps); current input generator writes 0.005 ps |
+| timestep | Integration timestep (ps) |
 | ntimesteps | Number of MD steps |
-| logstep | Thermodynamic output interval |
+| logstep | Thermodynamic output interval (steps) |
+| dumpstep | Trajectory output interval (steps) |
 | tdamp | Thermostat damping time (ps) |
 | system_size | B2 cubic cells per box edge |
 | lattice_parameter | Cubic lattice parameter (Å) |
@@ -150,43 +174,74 @@ Edit the scientific section of `new_experiment.py` between the script markers. E
 | reduction_percentage | Fraction of all sites converted (0–1) |
 | defect_percentage | Percentage of each current species converted (0–100) |
 | atom_type_to_remove | Species selected for vacancies |
-| vacancy_percentage | Percentage of selected species removed (0–100) |
+| vacancy_percentage | Legacy percentage of selected species removed (0–100) |
 | random_seed | Reproducible random seed |
 
-The B2 basis is `(0,0,0)` and `(1/2,1/2,1/2)`. The legacy generator applies composition changes, antisite assignments and vacancy removal in order. Integer truncation determines actual counts. Legacy `defect_percentage` can change composition and undo constitutional antisites off stoichiometry; use the plex's explicit occupation construction for exact complementary pairs. Vacancies change the atomic fraction relative to the nominal pre-vacancy composition.
+The B2 basis is `(0,0,0)` and `(1/2,1/2,1/2)`. The legacy generator applies composition changes, antisite assignments and vacancy removal in order. Integer truncation determines actual counts. Legacy `defect_percentage` can change composition and undo constitutional antisites off stoichiometry; use the plex's explicit occupation construction for exact complementary pairs.
 
 ```bash
 python new_experiment.py lammps --test  # Generate only
 python new_experiment.py lammps         # Generate NEW directories and execute/submit
 ```
 
-For an existing directory, run `bash simulations/simulationXXXXXX/runc.sh` on macOS or `(cd simulations/simulationXXXXXX && sbatch runc.sbatch)` on Jakar. Replace the placeholder with the actual ID. Do not rerun in archived directories without first preserving old output: reruns can overwrite data or conflict with existing archives.
+These and subsequent generation examples assume safe ID allocation. For an existing directory, run `bash simulations/simulationXXXXXX/runc.sh` on macOS or `(cd simulations/simulationXXXXXX && sbatch runc.sbatch)` on Jakar. Preserve previous output before rerunning.
 
-## 2. UTEP-plex: complementary antisites
+## 2. UTEP-plex: production protocol
 
-`new_experiment_plex.py` uses the same simulation utilities and writes a manifest for each independent EOS experiment. Each manifest is created before generation and updated after each simulation is generated, before execution/submission. A partially generated manifest is therefore possible after an interruption.
-
-| Dimension | Production grid |
+| Dimension | Revised production grid |
 |---|---|
-| Ni atomic percent | 49, 49.5, 50, 50.5, 51, 51.5, 52 |
+| Nominal Ni atomic percent | 49, 49.5, 50, 50.5, 51, 51.5, 52 |
 | Temperature (K) | 200, 300, 400, 500, 600 |
 | Seeds | 12345, 12346, 12347 |
 | Lattice parameter (Å) | 2.94–3.06, increment 0.01 |
-| Supercell | 20 × 20 × 20; 16,000 atoms |
-| Complementary antisites | Default: 160 pairs; 320 atoms; configurable |
-| Vacancies | None |
+| Supercell | 20 × 20 × 20 B2 cells; 16,000 sites |
+| Ensemble | NVT, after energy minimization |
+| Timestep | 0.0025 ps (2.5 fs) |
+| MD steps | 30,000 |
+| Duration | 75 ps |
+| Thermostat damping | 0.5 ps |
+| Thermo and trajectory intervals | 1,000 steps (2.5 ps) |
+| Expected records per run | 31, including step zero |
+| MPI ranks | 4 on Jakar |
 
-The full grid comprises 105 experiments and 1,365 simulations. With N sites and Ni fraction x, let d = round(N(x − 0.5)) and p = round(f N), where f is the complementary pair fraction. The Ni-on-Ti population is max(d,0)+p; the Ti-on-Ni population is max(−d,0)+p. The default complementary pair fraction is 1% of all sites, equivalent to 2% complementary antisite atoms. The `--antisite-pairs` option specifies the pair percentage (not the atom percentage); 2 gives 320 pairs and 640 complementary antisite atoms in a 16,000-site cell. Zero gives constitutional antisites only. Pairs are complementary in species count, not necessarily spatially adjacent. The algorithm selects correctly occupied sites without undoing constitutional defects, asserts the exact populations, and reuses the same occupations across all 13 volumes for a given composition, temperature and seed. The explicit `atom_types` and complementary-defect metadata are saved with simulation parameters. The legacy `defect_percentage` is zero for these explicit configurations; it does not describe their actual antisite population.
+Each manifest is created before generation and updated after each simulation is generated, before execution/submission. A partially generated manifest is therefore possible after an interruption. The 200 K grid is retained for comparison; B2 stability at low temperature is not assumed.
+
+### Complementary antisites
+
+With N sites and nominal Ni fraction x, let d = round(N(x − 0.5)) and p = round(f N), where f is the complementary pair fraction. The Ni-on-Ti population is max(d,0)+p; the Ti-on-Ni population is max(−d,0)+p. The `--antisite-pairs` option specifies the pair percentage relative to all sites, not the fraction of atoms occupying antisites. Pairs are complementary in species count, not necessarily spatially adjacent.
+
+| Pair percentage | Pairs | Complementary antisite atoms |
+|---|---:|---:|
+| 0 | 0 | 0 |
+| 1 | 160 | 320 |
+| 2 | 320 | 640 |
+| 3 | 480 | 960 |
+
+The algorithm selects correctly occupied sites without undoing constitutional defects, asserts exact populations and reuses the same occupations across all 13 volumes for a given composition, temperature and seed. Explicit `atom_types` and complementary-defect metadata are saved with simulation parameters. The legacy `defect_percentage` is zero for these explicit configurations.
 
 ```bash
 python new_experiment_plex.py lammps --plan
 python new_experiment_plex.py lammps -t --compositions 51 --temperatures 400 --seeds 12347
-python new_experiment_plex.py lammps --nproc 4
-# Separate production campaign, 2% pairs:
-python new_experiment_plex.py lammps --antisite-pairs 2 --nproc 4
+python new_experiment_plex.py lammps --antisite-pairs 0 --nproc 4
+python new_experiment_plex.py lammps --antisite-pairs 3 --nproc 4
 ```
 
-The last command submits the full grid on Jakar; use `--compositions`, `--temperatures`, and `--seeds` to select subsets of the supported grid. Generation-only runs create new IDs; they are not reused by a subsequent production invocation. Check scheduler limits and quotas before submission. The 200 K grid is retained for comparison; B2 stability at low temperature is not assumed.
+### Vacancies
+
+`new_experiment_vacancy_plex.py` constructs constitutional antisites first and removes correctly occupied sites of the selected species. Vacancy percentages refer to all 16,000 sites, unlike the legacy species-relative `vacancy_percentage`. No complementary antisite pairs are added. Actual Ni atomic fraction changes after vacancy removal and must be used in composition-dependent analysis.
+
+| Vacancy percentage | Vacancies | Occupied atoms |
+|---|---:|---:|
+| 0.1 | 16 | 15,984 |
+| 0.5 | 80 | 15,920 |
+| 1 | 160 | 15,840 |
+
+```bash
+python new_experiment_vacancy_plex.py lammps --vacancy-species Ni --vacancy-percent 0.1 --plan
+python new_experiment_vacancy_plex.py lammps --vacancy-species Ti --vacancy-percent 1 --nproc 4
+```
+
+Production commands submit the full grid on Jakar. Select subsets with `--compositions`, `--temperatures` and `--seeds`. Generation-only runs create new IDs. Check scheduler limits and both storage and file-count quotas before submission.
 
 ## 3. Monitor calculations
 
@@ -196,9 +251,12 @@ squeue -u "$USER" -t PD -h -o "%r" | sort | uniq -c
 sacct -j JOBID --format=JobID,State,Elapsed,AllocCPUS,TotalCPU,MaxRSS,ExitCode
 qta_w
 du -sh simulations experiments
+find /work/$USER | wc -l
 ```
 
-Check `output.txt`, `log.lammps`, and SLURM logs. Confirm completion using scheduler state `COMPLETED`, exit code `0:0`, and LAMMPS completion markers. A pending reason of `QOSGrpCpuLimit` indicates a group CPU limit, not a failed simulation. The current protocol writes 41 trajectory snapshots for a complete 20,000-step run (100 ps), approximately 1 MB each for the pilot systems.
+Confirm scheduler state `COMPLETED`, exit code `0:0`, and LAMMPS completion markers. `QOSGrpCpuLimit` is a group CPU limit, not a failed simulation. Retain job-to-simulation mappings and failed-attempt logs; reconcile the latest successful attempt per simulation rather than requiring every historical job to have succeeded. Preserve partial outputs before resubmission.
+
+During the revised campaign, at most two full plexes were kept in flight, with incremental ETL and publication/archival before further submissions. This policy reduced pressure on the work filesystem's file-count quota.
 
 ## 4. Extract and optionally compress raw output
 
@@ -208,7 +266,7 @@ python etl_experiment_lammps.py experiment000011 --gzip -v
 python etl_experiment_lammps.py experiment000011 experiment000012 --gzip
 ```
 
-The ETL parser reads the last production `run` thermo table, excluding minimization, from `log.lammps` or `log.lammps.gz`. It writes and verifies a temporary compressed NumPy archive before replacing `thermo.npz`.
+The ETL parser reads the last production `run` thermo table, excluding minimization, from `log.lammps` or `log.lammps.gz`. It writes and verifies a temporary compressed NumPy archive before replacing `thermo.npz`. The December 2026 ETL extension supports default and custom thermo output; the following arrays describe the revised production datasets.
 
 | Array | Quantity | Units |
 |---|---|---|
@@ -221,11 +279,9 @@ The ETL parser reads the last production `run` thermo table, excluding minimizat
 | PotEng | E_pair + E_mol | eV |
 | KinEng | TotEng − PotEng | eV |
 
-The energy decomposition corresponds to the current atomic MEAM protocol; revisit it if additional energy terms are introduced.
+The energy decomposition corresponds to the atomic MEAM protocol; revisit it if additional energy terms are introduced.
 
-With `--gzip`, the utility requires `All done`, a final `Total wall time:` line in `output.txt` (or its gzip equivalent), the expected final timestep from `simulation_parameters.json`, and finite thermo data. Without `--gzip`, ETL can extract partial runs; do not treat such NPZ files as completed data.
-
-After successful ETL, the compression utility compares decompressed contents against originals before removing them. Existing conflicting archives are rejected. Compression level 3 is used. The trajectory archive consolidates existing `dump.NiTi.*` files; it does not independently establish that every expected snapshot exists. SLURM logs are left untouched.
+With `--gzip`, the utility checks completion markers (`All done` and final `Total wall time:`), expected final timestep and finite thermo data. Without `--gzip`, ETL can extract partial runs; do not treat such NPZ files as completed data. Compression compares decompressed contents against originals before removal; existing conflicting archives are rejected.
 
 | Raw file | Compressed form |
 |---|---|
@@ -234,27 +290,15 @@ After successful ETL, the compression utility compares decompressed contents aga
 | output.txt | output.txt.gz |
 | minimized_structure.data | minimized_structure.data.gz |
 
-Keep `thermo.npz`, input, initial structure, parameters, manifests and launchers accessible. Repeated ETL can read compressed logs directly. Repeated `--gzip` passes are supported, but the reported archived count includes already archived simulations successfully processed again. Do not run concurrent ETL or rerun MD in the same simulation directory during archival.
+Trajectory dumps contain `id type x y z fx fy fz` in LAMMPS metal units, with Ni type 1 and Ti type 2. The archive consolidates existing snapshots but does not independently establish that every expected snapshot exists. SLURM logs remain untouched. Repeated ETL can read compressed logs; repeated `--gzip` counts may include already archived simulations. Do not run concurrent ETL or rerun MD in the same directory during archival.
 
-For the December 2026 Jakar production plex specifically (IDs are checkout-local):
-
-```bash
-python etl_experiment_lammps.py experiment{000003..000107} --gzip > etl_plex.log 2>&1
-```
-
-Incomplete/missing outputs are skipped with warnings; inspect warnings rather than assuming all are expected. Repeat after jobs finish. Use `>>` or a dated log name if previous ETL diagnostics should be preserved. The script does not consult SLURM or guarantee successful scheduler exit status. Reconcile scheduler results, manifests and archive contents before declaring a dataset complete.
+For a production plex, use its manifest range (historical example):
 
 ```bash
-grep -E 'ERROR|Traceback' etl_plex.log
-grep 'WARNING:' etl_plex.log | wc -l
-find simulations -name 'thermo.npz' | wc -l
-find simulations -name 'trajectory.tar.gz' | wc -l
-find simulations -type f -name 'dump.NiTi.*' | wc -l
-tar -tzf simulations/simulation000000/trajectory.tar.gz
-gzip -t simulations/simulation000000/log.lammps.gz
+python etl_experiment_lammps.py experiment{001369..001473} --gzip > etl_plex.log 2>&1
 ```
 
-Compression is not a backup. Re-extraction requires access to the raw log. Publication and offloading are separate operations described below.
+Incomplete/missing outputs are skipped with warnings; inspect warnings and repeat after jobs finish. Reconcile scheduler results, manifests and archive contents before declaring completion. Production QC checks required files, finite thermo arrays and the expected 31 steps from 0 to 30000. Temperature means, fluctuations and deviations are scientific diagnostics, not automatic rejection criteria for unattended publication. Compression is not a backup.
 
 ## 5. Fit a Birch–Murnaghan EOS
 
@@ -269,7 +313,7 @@ experiment.plot('TotEng')
 experiment.plot('Press')
 ```
 
-The default discard fraction excludes the first half of the thermo samples. The fit returns equilibrium-fit energy, volume, lattice parameter, modulus, pressure derivative, fit parameters and covariance. The current EOS normalization assumes `2 * system_size**3` atoms and must be generalized for vacancies. The finite-temperature mean internal-energy EOS is not a Helmholtz free-energy EOS; its minimum and curvature need not equal equilibrium volume and isothermal bulk modulus.
+The default discard fraction excludes the first half of the thermo samples. The fit returns equilibrium-fit energy, volume, lattice parameter, modulus, pressure derivative, fit parameters and covariance. The legacy EOS interface assumes `2 * system_size**3` atoms; use vacancy-aware normalization for defective systems. The finite-temperature mean internal-energy EOS is not a Helmholtz free-energy EOS; its minimum and curvature need not equal equilibrium volume and isothermal bulk modulus.
 
 ## 6. Build experiment-level DataFrames
 
@@ -278,7 +322,7 @@ python build_dataframe.py --experiment experiment000011
 python build_dataframe.py --experiment experiment000011 experiment000010 --output_filename bm_selected.pkl --discard_fraction 0.5
 ```
 
-ETL must already have been performed. Default outputs are `dataframes/dataframe000011.pkl` for a single experiment and `dataframes/bm_experiments.pkl` for multiple experiments. The builder records experiment and simulation IDs, temperature, Ni fraction, EOS parameters, discard fraction, fit status and fit errors. Failed fits are recorded rather than silently dropped.
+ETL must already have been performed. Default outputs are `dataframes/dataframe000011.pkl` for a single experiment and `dataframes/bm_experiments.pkl` for multiple experiments. Failed fits are recorded rather than silently dropped.
 
 ```python
 import pandas as pd
@@ -286,96 +330,71 @@ df = pd.read_pickle('dataframes/bm_experiments.pkl')
 print(df[['experiment', 'temperature_K', 'x_Ni', 'a0_A', 'B0_GPa', 'fit_status']])
 ```
 
-Only load trusted pickle files. The intended architecture separates raw output, per-simulation NPZ data and experiment-level DataFrames. The existing documented analysis interface loads NPZ files through `LammpsExperiment`; the DataFrame builder produces the pickle summaries. Verify the current analysis implementation before moving raw files or assuming that every analysis can run from a pickle alone. Defect type/concentration columns in the existing builder are not yet populated reliably. Extend the builder to preserve seed, constitutional and complementary antisite populations before comparing plex datasets. Composition alone cannot identify antisite populations.
+Only load trusted pickle files. Preserve seed, actual composition, occupied-atom count and constitutional/complementary defect populations in comparative analysis. Composition alone cannot identify antisite populations. The legacy builder's defect metadata and vacancy normalization require review before use with the full revised campaign.
 
 ## 7. Publish datasets on Zenodo
 
-Use a separate draft for each scientific dataset. Preserve experiment manifests, simulation parameters, initial structures, inputs, thermodynamic arrays and compressed raw output. Include a README, CITATION.cff and SHA256SUMS.txt. Do not bundle executable or potential symlinks; cite the potential and record its provenance.
+Use a separate draft for each scientific dataset. Preserve experiment manifests, simulation parameters, initial structures, inputs, thermodynamic arrays and compressed raw output. Cite the potential and record its provenance; do not bundle executable or potential symlinks.
 
-The upload utility accepts experiment manifests and a dataset type (`plex` or `formation`). For example, the first Jakar production plex used:
-
-```bash
-python upload_plex_to_zenodo.py experiment{000003..000107} --dataset plex --plan
-```
-
-For a new draft, substitute its numeric deposit ID below. Supply a Zenodo token with deposit-write permission through the environment, not in source code or Git. In Bash:
+The upload utility accepts experiment manifests and dataset type (`plex` or `formation`). For a new draft, substitute the actual manifest range and numeric deposit ID. Supply a deposit-write token through the environment, never in source code or Git.
 
 ```bash
+python upload_plex_to_zenodo.py experiment{001369..001473} --dataset plex --plan
 read -r -s -p "Zenodo access token: " ZENODO_TOKEN; echo
 export ZENODO_TOKEN
 set -o pipefail
-python -u upload_plex_to_zenodo.py experiment{000003..000107} \
-    --dataset plex \
-    --staging-dir /scratch/$USER/zenodo/UTEP-plex-1pct \
+python -u upload_plex_to_zenodo.py experiment{001369..001473} \
+    --dataset plex --staging-dir /scratch/$USER/zenodo/plex \
     --deposit-id DEPOSIT_ID --upload 2>&1 | tee zenodo_upload.log
 ```
 
-This is a historical manifest example, not a command to modify the published record. The plex is packaged into seven composition archives, plus a compact thermodynamics archive and checksums. Verify the remote files and metadata before manually publishing. On interruption, rerun with the same draft and staging directory: a verified existing archive was successfully skipped in the December 8 Mac recovery test. An interrupted individual transfer may restart from zero. Use a dated log or `tee -a` to retain diagnostics. On macOS, `caffeinate -i` prevents idle sleep; on Jakar, use a persistent terminal session and follow cluster transfer policies.
+The range is a historical example, not an instruction to modify a published record. Restore archived simulation directories before packaging them again. Each revised plex contains seven composition tar archives, `thermodynamics.tar.gz`, and `SHA256SUMS.txt`. The compact archive contains manifests, NPZ arrays, parameter JSON and inputs; initial structures and trajectories are in the full composition archives. The uploader verifies remote size and MD5 and records SHA-256 checksums. Verify remote files and metadata before manually publishing. On interruption, rerun with the same draft and staging directory; verified existing archives are skipped, but an interrupted individual transfer may restart from zero. Use dated logs or `tee -a`. On macOS, `caffeinate -i` prevents idle sleep; on Jakar, use a persistent terminal session and follow cluster transfer policies.
 
-## 8. Offload published raw data to scratch
+## 8. Offload and archive published data
 
-`offload_experiment_raw.py` moves the two largest compressed outputs to a separate filesystem while preserving their original paths through absolute symbolic links. Our policy is to offload only after successful Zenodo publication and verification. The script does not query Zenodo or enforce this policy.
+### Per-file offloading (earlier workflow)
 
-| Retain as regular files in work | Offload to scratch |
-|---|---|
-| thermo.npz | trajectory.tar.gz |
-| simulation_parameters.json | minimized_structure.data.gz |
-| inputc, atoms_positions.data | |
-| log.lammps.gz, output.txt.gz, SLURM logs | |
-| Experiment manifests, analysis code, DataFrames | |
-
-The destination preserves `simulations/simulationXXXXXX/filename`. The utility deduplicates simulation IDs from the supplied manifests, checks for an NPZ, absence of uncompressed snapshots, and completion markers in `output.txt.gz`. It requires both compressed files. It does not validate the NPZ contents, expected snapshot count, scheduler state or publication status.
-
-Default behavior is a dry run; `--plan` makes this explicit. `--execute` copies each file into a temporary destination file, verifies size and SHA-256, synchronizes the file, and installs it without overwriting an existing destination. It verifies the source and destination again before atomically replacing the source with a symbolic link. Existing regular destination files must match; conflicting files or broken/unexpected links cause an error. Already linked files are recognized but not rehashed. Interrupted operations can be rerun with the same destination. This is a per-file operation, not an all-or-nothing transaction. Do not run concurrent offloads, ETL or MD on the same directories.
-
-### Jakar example: first production plex
+`offload_experiment_raw.py` moves `trajectory.tar.gz` and `minimized_structure.data.gz` to scratch, preserving original paths through absolute symbolic links. It retains NPZ, inputs, initial structures, parameters, logs and manifests in work. Default behavior is a dry run; `--execute` verifies size and SHA-256 before replacing source files with links. Conflicting destinations are rejected. Already linked files are recognized but not rehashed. This is a per-file operation, not an all-or-nothing transaction.
 
 ```bash
 python offload_experiment_raw.py experiment{000003..000107} \
     --destination /scratch/$USER/niti_defects/UTEP-plex-1pct --plan
 ```
 
-Inspect the plan and check destination capacity and applicable quotas. The reported available space is filesystem-wide, not a guarantee of personal allocation. Then:
+Absolute links are machine-specific. Packaging tools that exclude symlinks require the raw files to be restored or explicitly collected. The utility does not validate publication, scheduler state, NPZ contents or expected snapshot count.
+
+### Complete plex archival (revised workflow)
+
+To reduce both storage and file-count usage, `archive_experiment_plex.py` consolidates complete simulation directories and manifests into a single tar archive. The script compares the archive with the originals, verifies the inventory and SHA-256 checksum, and optionally removes simulation directories while retaining the experiment manifests.
+
+Historical final-plex example (run only when the source directories exist):
 
 ```bash
-OFFLOAD_LOG="offload_plex_1pct_$(date +%Y%m%d_%H%M%S).log"
-time python -u offload_experiment_raw.py experiment{000003..000107} \
-    --destination /scratch/$USER/niti_defects/UTEP-plex-1pct \
-    --execute > "$OFFLOAD_LOG" 2>&1
+python archive_experiment_plex.py experiment{001369..001473} \
+    --destination /scratch/$USER/niti_defects/UTEP-plex-antisite-3pct-2p5fs --plan
+
+# After verified publication and review of the plan:
+python -u archive_experiment_plex.py experiment{001369..001473} \
+    --destination /scratch/$USER/niti_defects/UTEP-plex-antisite-3pct-2p5fs \
+    --execute --remove-originals --confirm-published
 ```
 
-Each newly linked file is logged with its SHA-256 digest. Retain the log. Verify the historical first plex with:
+The confirmation flag is an operator assertion; the utility does not query Zenodo. It does not perform ETL or check scheduler state. Do not archive active simulations. The archive directory contains `complete_plex.tar`, `contents.txt` and `SHA256SUMS.txt`.
 
 ```bash
-find simulations/simulation{000035..001399} -type l \
-    \( -name 'trajectory.tar.gz' -o -name 'minimized_structure.data.gz' \) | wc -l
-find simulations/simulation{000035..001399} -xtype l
-find simulations/simulation{000035..001399} -name 'thermo.npz' | wc -l
-du -sh /scratch/$USER/niti_defects/UTEP-plex-1pct
-qta_w
+cd /scratch/$USER/niti_defects/UTEP-plex-antisite-3pct-2p5fs
+sha256sum -c SHA256SUMS.txt
 ```
 
-Expected: 2,730 links, no broken links, 1,365 retained NPZ files. For other campaigns use their own manifest IDs and a distinct destination. Scratch is a temporary local cache, not a permanent backup; its retention policy has not been verified. If scratch files are purged, recover them from the published dataset and verify checksums before restoring access. Absolute links are machine-specific; do not assume they will work on another checkout. Packaging utilities that exclude symlinks will omit offloaded archives unless the data are explicitly restored or collected from scratch. Do not republish an offloaded dataset using such a utility without checking archive completeness.
+Scratch is a temporary local cache, not a permanent backup. Recover data from Zenodo if scratch files are purged. Check destination capacity and applicable quotas; filesystem-wide available space is not a guarantee of personal allocation. Preserve manifests and prevent reuse of archived IDs.
 
 ## 9. Vacancy thermodynamics: MJS-E and MJS-P
 
-The December 2026 analysis uses seven independent production datasets with a 2.5 fs integration timestep. Each comprises 105 experiments and 1,365 simulations.
-
-| Dataset | Zenodo record |
-|---|---|
-| Constitutional antisites only | [25223771](https://zenodo.org/records/25223771) |
-| 0.1% Ni vacancies | [25205212](https://zenodo.org/records/25205212) |
-| 0.5% Ni vacancies | [25130079](https://zenodo.org/records/25130079) |
-| 1% Ni vacancies | [25103465](https://zenodo.org/records/25103465) |
-| 0.1% Ti vacancies | [25400841](https://zenodo.org/records/25400841) |
-| 0.5% Ti vacancies | [25343156](https://zenodo.org/records/25343156) |
-| 1% Ti vacancies | [25296370](https://zenodo.org/records/25296370) |
-
-The grid comprises seven nominal Ni compositions (49–52 at.% in increments of 0.5), five temperatures (200–600 K in increments of 100 K), three random seeds, and 13 lattice parameters (2.94–3.06 Å). The supercell contains 16,000 lattice sites. Vacancy percentages refer to all lattice sites. Composition in the analysis is the actual Ni atomic fraction after vacancy removal. Older 5 fs campaigns are excluded.
+The December 2026 vacancy analysis uses seven of the ten revised production datasets: the constitutional-only reference and the six species-specific vacancy plexes listed above. These contain 9,555 thermodynamic NPZ files and 9,555 parameter JSON files, yielding 735 seed-level EOS fits and 245 averaged states. The three complementary-antisite plexes are additional published datasets; the vacancy-analysis counts do not include them.
 
 ### Data organization
 
-Extract the compact thermodynamic archives into separate `zenodo_thermodynamics/record_<ID>/` directories, retaining the original directory structure and metadata. The local data directory is excluded from Git through `.gitignore`. The seven campaigns contain 9,555 thermodynamic NPZ files and 9,555 parameter JSON files, yielding 735 seed-level EOS fits and 245 averaged states.
+Extract compact thermodynamic archives into separate `zenodo_thermodynamics/record_<ID>/` directories, retaining original structure and metadata. The local data directory is excluded from Git through `.gitignore`.
 
 ```bash
 find zenodo_thermodynamics -name thermo.npz | wc -l
@@ -401,35 +420,58 @@ The MJS Debye-temperature and vibrational-entropy functions in `models/bm_eos.py
 | [analysis_MJS_P_Zenodo/](analysis_MJS_P_Zenodo/) | Pressure-based seed fits, composition summaries and figures |
 | [analysis_MJS_P_Zenodo/derivatives/](analysis_MJS_P_Zenodo/derivatives/) | Thermal, composition and vacancy derivatives, seed-level results and figures |
 
-The tracked CSV files allow analysis and figure regeneration without downloading Zenodo archives or running LAMMPS. The publication notebooks should also be tracked to make the complete plotting workflow directly executable. At the December 21 checkpoint, the output directories were present on GitHub but the standalone publication notebooks were not present at the repository root.
+The tracked CSV files allow analysis and figure regeneration without downloading Zenodo archives or running LAMMPS. At the December 21 checkpoint, the standalone publication notebooks were not present at the repository root; tracking them would make the complete plotting workflow directly executable.
 
 Figures are generated independently for Ni and Ti vacancies and for each property, allowing assembly in LaTeX. Error bars represent sample standard deviations across three seeds. The 200 K data are retained in the analysis tables but omitted from publication figures because B2 stability is not assumed at this temperature.
 
 ### Thermoelastic derivatives
 
-The MJS-P analysis also estimates the linear thermal expansion coefficient, alpha_L = d ln(a)/dT, and the temperature derivative of the isothermal bulk modulus over 300–600 K. For cubic cells, alpha_V = 3 alpha_L. These are effective temperature slopes over the sampled interval, not instantaneous derivatives. Composition and vacancy sensitivities are also retained in the derivative tables. Comparisons at fixed actual composition can involve changes in constitutional antisite populations.
+The MJS-P analysis also estimates the linear thermal expansion coefficient, alpha_L = d ln(a)/dT, and the temperature derivative of the isothermal bulk modulus over 300–600 K. For cubic cells, alpha_V = 3 alpha_L. These are effective temperature slopes over the sampled interval, not instantaneous derivatives. Composition and vacancy sensitivities are retained in the derivative tables. Comparisons at fixed actual composition can involve changes in constitutional antisite populations.
 
 The calculated thermal expansion is positive and the bulk modulus decreases with temperature. Both the thermal expansion coefficient and bulk modulus exhibit maxima near equiatomic composition in the vacancy-free reference. Ti vacancies appear to suppress thermal expansion more strongly than Ni vacancies near equiatomic composition. A possible crossover in the effect of Ti vacancies on thermal softening near 51 at.% Ni warrants further investigation. These trends are simulation results, not experimental validation.
+
+## 10. Lattice dynamics: HELD
+
+The repository also develops HELD (Harmonic Ensemble of Lattice Dynamics) analysis using atomic displacements and forces from MD. The December 2026 HELD 2.0 development includes ideal reference positions, antisite extensions and vacancy handling with an exact local acoustic sum rule. The tracked [analysis_HELD/](analysis_HELD/) directory contains dispersion, density-of-states, entropy, fluctuation and thermodynamic comparison outputs. These analyses are distinct from the MJS estimates. Publication of all ten MD plexes does not imply completion of HELD analysis for all ten.
 
 ## Validation and performance (December 2026)
 
 Cross-platform integration commit `e3caa4f` was tested with 13 Ni52Ti48 configurations at 600 K on both platforms. Initial and step-500 thermodynamic values agreed to reported precision for the 3.00 Å configuration; this is not full trajectory or bitwise reproducibility validation.
 
-Two Jakar pilot jobs at 300 K, 20³ cells, 160 constitutional Ni antisites, 3.00 Å and four MPI ranks completed 20,000 steps with zero dangerous neighbor builds:
+Two earlier 5 fs Jakar pilot jobs at 300 K, 20³ cells, 160 constitutional Ni antisites, 3.00 Å and four MPI ranks completed 20,000 steps with zero dangerous neighbor builds:
 
 | Job | Ti vacancies | Atoms | Elapsed | Exit code |
 |---|---:|---:|---|---|
 | 503708 | 0 | 16000 | 00:46:07 | 0:0 |
 | 503709 | 1 | 15999 | 00:46:04 | 0:0 |
 
-The pilot ETL produced 41 records and a 3.3 KB NPZ for simulation000000, with a 17 MB trajectory archive and approximately 18 MB total directory size. Repeat ETL from the compressed log succeeded. The seven other pilot configurations were never submitted.
+The pilot ETL produced 41 records and a 3.3 KB NPZ for simulation000000, with a 17 MB trajectory archive and approximately 18 MB total directory size. Repeat ETL from the compressed log succeeded. These are historical pilot results, not the revised production protocol.
 
-The first production plex completed all 1,365 simulations and the final ETL produced 1,365 NPZ files and trajectory archives, with no remaining uncompressed snapshots or reported warnings. The dataset was published on December 8, 2026 (DOI 10.5281/zenodo.24976351).
+The first 5 fs production offload migrated 2,730 files (24,593,805,170 logical bytes; 22.90 GiB) in 12m 21s on December 8. Post-operation checks found 2,730 symbolic links, no broken links and 1,365 retained NPZ files. Individual destination checksums have not been independently re-audited after migration.
 
-The first production offload on December 8 migrated 2,730 files (24,593,805,170 logical bytes; 22.90 GiB) in 12m 21s. Post-operation checks found 2,730 symbolic links, no broken links and 1,365 retained NPZ files. Scratch usage was approximately 23 GiB. Work quota usage fell from 47.35G to 26.34G while the second plex was running. These are net quota measurements, not a controlled storage benchmark. The individual destination checksums have not been independently re-audited after migration.
+The revised 2.5 fs campaign concluded on December 23, 2026, at 09:13:29 MST, when the final 3% complementary-antisite plex passed archive comparison and SHA-256 verification. All 1,365 simulation directories in that plex were removed, and its 105 manifests retained. The final archive occupied approximately 19 GiB. All ten revised datasets were confirmed published in the Zenodo upload inventory.
 
-The second production plex (2% complementary pairs) uses Jakar experiments 000108–000212 and simulations 001400–002764. At the last December 8 checkpoint, 50 jobs were running and 83 pending; final completion and final ETL remain to be verified. The constitutional-only Mac campaign uses experiments 000065–000169; the published reference used in the vacancy analysis is listed in Section 9. IDs are checkout-local.
+### Jakar post-campaign baseline
+
+| Metric | December 23, 2026 |
+|---|---:|
+| Filesystem objects under work | 5,559 |
+| Work storage (`du -sh`) | 385M |
+| Experiment manifests retained | 1,474 |
+| Remaining simulation directories (earlier calculations) | 36 |
+| Raw snapshots (earlier simulation000015) | 41 |
+| Active SLURM jobs | 0 |
+
+This baseline precedes the subsequent Git fast-forward to commit `6f5acf6`; repository synchronization can change storage and object counts. The remaining 36 simulation directories are not part of the revised production campaign. The campaign encountered numerical integration issues in the earlier 5 fs runs, file-count quota exhaustion, compute-node failures and upload interruptions. The revised workflow incorporates shorter timesteps, incremental ETL, failed-job recovery, node exclusions, verified uploads and complete-plex archival.
 
 ## Generated data and reproducibility
 
-Simulation and experiment IDs are local to each checkout. Preserve machine provenance and resolve collisions when consolidating results. Git ignores generated simulation and experiment contents while retaining placeholders; inspect `.gitignore` and `git status` before committing generated DataFrames or symlink changes. Potential files are tracked; LAMMPS itself is not bundled. Monitor both byte and file-count quotas. Preserve manifests, parameters, seeds, initial structures, software versions and verified raw archives. The current scientific protocol and snapshot frequency are unchanged by compression.
+Simulation and experiment IDs are local to each checkout. Preserve machine provenance and resolve collisions when consolidating results. Git ignores generated simulation and experiment contents while retaining placeholders; inspect `.gitignore` and `git status` before committing generated DataFrames or symlink changes. Potential files are tracked; LAMMPS itself is not bundled. Monitor both byte and file-count quotas. Preserve manifests, parameters, seeds, initial structures, software versions and verified raw archives. Compression does not change the scientific protocol or snapshot frequency.
+
+## Interatomic potential and acknowledgments
+
+W.-S. Ko, B. Grabowski and J. Neugebauer, “Development and application of a Ni-Ti interatomic potential with high predictive accuracy of the martensitic phase transition,” *Physical Review B* **92**, 134107 (2015). [DOI](https://doi.org/10.1103/PhysRevB.92.134107) · [NIST Interatomic Potentials Repository](https://www.ctcms.nist.gov/potentials/entry/2015--Ko-W-S-Grabowski-B-Neugebauer-J--Ni-Ti/).
+
+This research was supported by the US National Science Foundation award DMR-2213527. This research used resources of the National Energy Research Scientific Computing Center (NERSC), a US Department of Energy Office of Science User Facility located at Lawrence Berkeley National Laboratory that is operated under Contract No. DE-AC02-05CH11231, using NERSC Award BES-ERCAP18664. The revised production plexes documented here were executed on UTEP's Jakar HPC cluster.
+
+For dataset citations, use the corresponding Zenodo record and its citation metadata. The published datasets are distributed under CC BY 4.0.
