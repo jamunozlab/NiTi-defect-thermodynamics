@@ -6,7 +6,7 @@ The experiment defines what to calculate, configuration defines where to calcula
 
 ## Research datasets
 
-All datasets are available through the [Thermodynamics of Point Defects in NiTi](https://zenodo.org/communities/niti-defect-thermodynamics) Zenodo community.
+Published datasets are available through the [Thermodynamics of Point Defects in NiTi](https://zenodo.org/communities/niti-defect-thermodynamics) Zenodo community.
 
 ### Revised production campaign (2.5 fs timestep)
 
@@ -64,19 +64,23 @@ The earlier 5 fs EOS campaigns are retained for provenance but excluded from the
 
 ## Requirements and repository layout
 
-Python 3, NumPy, pandas, SciPy, Matplotlib; MPI-enabled LAMMPS with MEAM support; SLURM on Jakar. Jupyter is optional. NumPy suffices for generation and basic ETL.
+Python 3, NumPy, pandas, SciPy, Matplotlib; MPI-enabled LAMMPS with MEAM support; SLURM on Jakar. Jupyter is optional. NumPy suffices for generation and basic ETL. HELD/BvK phonon analysis additionally uses Phonopy.
 
 ```text
 new_experiment.py                  # Single experiment
 new_experiment_plex.py             # Antisite EOS plex
 new_experiment_vacancy_plex.py     # Vacancy EOS plex
 etl_experiment_lammps.py           # Extraction and optional compression
+etl_experiment_held.py             # Instantaneous force-constant fitting
+etl_experiment_bvk.py              # Effective phonon and entropy calculations
 offload_experiment_raw.py          # Verified per-file migration
 archive_experiment_plex.py         # Complete plex archival
 upload_plex_to_zenodo.py           # Dataset packaging and upload
 build_dataframe.py                 # Experiment-level EOS summaries
 UTEP_LAMMPS_experiment_analysis.ipynb
 models/bm_eos.py                   # EOS and MJS models
+models/HELD.py                     # HELD force-constant representation
+models/BvK.py                      # BvK and BvK+ lattice dynamics
 utils/config.py                    # Backend, paths, executable
 utils/default_dictionaries.py
 utils/new_simulation_from_default.py
@@ -281,7 +285,7 @@ The ETL parser reads the last production `run` thermo table, excluding minimizat
 
 The energy decomposition corresponds to the atomic MEAM protocol; revisit it if additional energy terms are introduced.
 
-With `--gzip`, the utility checks completion markers (`All done` and final `Total wall time:`), expected final timestep and finite thermo data. Without `--gzip`, ETL can extract partial runs; do not treat such NPZ files as completed data. Compression compares decompressed contents against originals before removal; existing conflicting archives are rejected.
+With `--gzip`, the utility checks completion markers (`All done` and final `Total wall time:`) in the native LAMMPS log, the expected final timestep and finite thermo data. Commit [`47c7d64`](https://github.com/jamunozlab/NiTi-defect-thermodynamics/commit/47c7d64eb5682d1dc47ede9eece0c25490554969) corrected the completion check to use `log.lammps` (or its compressed equivalent) rather than MPI standard output. In the macOS HELD campaign, 47 runs had MPI termination warnings despite complete native logs and all 501 expected snapshots. All 47 subsequently passed ETL and archival without repeating MD. MPI diagnostics are retained in `output.txt.gz`; runtime warnings are not by themselves evidence of scientific completion or failure. Without `--gzip`, ETL can extract partial runs; do not treat such NPZ files as completed data. Compression compares decompressed contents against originals before removal; existing conflicting archives are rejected.
 
 | Raw file | Compressed form |
 |---|---|
@@ -430,9 +434,118 @@ The MJS-P analysis also estimates the linear thermal expansion coefficient, alph
 
 The calculated thermal expansion is positive and the bulk modulus decreases with temperature. Both the thermal expansion coefficient and bulk modulus exhibit maxima near equiatomic composition in the vacancy-free reference. Ti vacancies appear to suppress thermal expansion more strongly than Ni vacancies near equiatomic composition. A possible crossover in the effect of Ti vacancies on thermal softening near 51 at.% Ni warrants further investigation. These trends are simulation results, not experimental validation.
 
-## 10. Lattice dynamics: HELD
+## 10. Lattice dynamics: HELD and BvK thermodynamics
 
-The repository also develops HELD (Harmonic Ensemble of Lattice Dynamics) analysis using atomic displacements and forces from MD. The December 2026 HELD 2.0 development includes ideal reference positions, antisite extensions and vacancy handling with an exact local acoustic sum rule. The tracked [analysis_HELD/](analysis_HELD/) directory contains dispersion, density-of-states, entropy, fluctuation and thermodynamic comparison outputs. These analyses are distinct from the MJS estimates. Publication of all ten MD plexes does not imply completion of HELD analysis for all ten.
+HELD (Harmonic Ensemble of Lattice Dynamics) fits instantaneous effective Born–von Kármán (BvK) force constants to atomic displacements and forces sampled from MD. HELD 2.0 extends the representation to antisites and vacancies in B2 NiTi. These calculations are distinct from the published Jakar MJS production datasets.
+
+### Long-duration macOS campaign
+
+Completed and inventoried on December 23, 2026. Each plex contains four experiments (one per temperature), each with 13 lattice parameters. IDs below are local to the macOS checkout and must not be confused with Jakar IDs.
+
+| Plex | Experiment IDs | Simulation IDs | Defects per 2,000 sites |
+|---|---|---|---|
+| Pristine | 000179–000182 | 002036–002087 | 0 |
+| Ni antisites | 000183–000186 | 002088–002139 | 20 |
+| Ni vacancies 1% | 000187–000190 | 002140–002191 | 20 |
+| Ti vacancies 1% | 000191–000194 | 002192–002243 | 20 |
+| Complementary antisite pairs 1% | 000195–000198 | 002244–002295 | 20 pairs |
+| Ti antisites | 000199–000202 | 002296–002347 | 20 |
+| Ti vacancies 0.5% | 000203–000206 | 002348–002399 | 10 |
+| Ti vacancies 0.1% | 000207–000210 | 002400–002451 | 2 |
+| Complementary antisite pairs 2% | 000211–000214 | 002452–002503 | 40 pairs |
+| Complementary antisite pairs 3% | 000215–000218 | 002504–002555 | 60 pairs |
+
+The pristine experiments were generated in temperature order 400, 300, 500, 600 K; the remaining plexes use 300, 400, 500, 600 K. Concentrations are relative to all lattice sites. Complementary pairs contain one Ni-on-Ti and one Ti-on-Ni antisite per pair, without requiring spatial adjacency. Vacancy concentrations are defined relative to sites, not occupied atoms. The legacy vacancy generator takes percentages relative to the selected species; for an initially equiatomic configuration, these are twice the site-relative percentages.
+
+| Parameter | Long-duration HELD protocol |
+|---|---|
+| Temperature | 300, 400, 500, 600 K |
+| Lattice parameter | 2.94–3.06 Å, increment 0.01 Å |
+| Supercell | 10 × 10 × 10 B2 cells; 2,000 sites |
+| Ensemble | NVT following minimization |
+| Timestep | 0.005 ps (5 fs) |
+| Integration steps | 1,000,000 |
+| Duration | 5 ns |
+| Thermostat damping | 0.5 ps |
+| Thermodynamic output interval | 1,000 steps (5 ps) |
+| Trajectory output interval | 2,000 steps (10 ps) |
+| Random seed | 12345 |
+| HELD production interval | 100–5,000 ps, inclusive |
+| Expected snapshots | 501 total; 491 used for HELD |
+
+This is a separate 5 fs campaign, not a reinstatement of the earlier excluded 5 fs Jakar EOS datasets. Completion checks do not establish timestep convergence. Concentration comparisons use a single seed per state; configurational variability across independent realizations is not quantified by the temporal ensemble.
+
+### Final inventory
+
+| Check | Passed |
+|---|---:|
+| Completed MD | 520/520 |
+| Available trajectories | 520/520 |
+| Compressed trajectory archives | 520/520 |
+| LAMMPS thermodynamic ETL | 520/520 |
+| HELD ETL | 520/520 |
+| BvK and BvK+ ETL | 520/520 |
+
+All four temperatures contain 130 completed simulations. The campaign comprises 40 experiments, 520 million integration steps, 2.6 µs of aggregate MD, 260,520 expected archived configurations and 255,320 fitted instantaneous BvK models. The local simulation directory occupies approximately 49 GB (`du -sh`); no raw trajectory snapshots remain. These data have not been identified with a published Zenodo record in this README.
+
+The final `inventory_10_plexes.csv` records completion by simulation. The inventory checks native log markers, final timesteps, archive presence and nonzero size, NPZ readability, required thermodynamic fields and BvK sample counts. It does not rehash every trajectory archive or independently validate all fitted physical quantities. The archival ETL compares compressed contents with original files before deleting them.
+
+### HELD 2.0 representation
+
+The effective B2 model uses 22 BvK force-constant parameters through the fifth neighbor shell, with 20 independent parameters after the bulk acoustic sum rule. Reference positions and treatment of translational invariance depend on the defect type:
+
+| System | Reference positions | Acoustic sum rule | Effective masses |
+|---|---|---|---|
+| Pristine | Ideal B2 | Bulk | Ni and Ti |
+| Antisites | Thermal mean | Bulk | Sublattice virtual-crystal masses |
+| Vacancies | Thermal mean | Exact local | Ni and Ti |
+
+Vacancy fitting excludes missing sites and constructs local on-site force constants from occupied neighbors. Phonon calculations subsequently use an effective periodic B2 representation; they do not explicitly resolve vacancy-localized modes or the full defective-supercell spectrum. The reference and fixed occupation topology can become inadequate when defects migrate or local configurations change.
+
+### BvK and BvK+ calculations
+
+`models/HELD.py` performs the force-constant fitting; `models/BvK.py` evaluates the effective lattice dynamics using Phonopy. The default phonon supercell is 4 × 4 × 4 B2 cells and the thermodynamic mesh is 20 × 20 × 20. The dispersion path is Γ–X–M–Γ–R–X with an additional M–R segment, sampled at 201 points per segment.
+
+- **BvK:** evaluate vibrational properties using the mean instantaneous force constants.
+- **BvK+:** evaluate properties for each instantaneous force-constant model and average the resulting quantities.
+
+Because frequencies and vibrational entropy are nonlinear functions of the force constants, these two operations need not commute. Frequencies at or below 0.0001 THz are excluded from harmonic thermodynamic sums without renormalizing the remaining modes; excluded and imaginary-mode fractions are retained as diagnostics. Ensemble dispersions and DOS describe distributions of effective harmonic spectra, not directly measured phonon lifetimes.
+
+For thermodynamic comparisons, the approximate Helmholtz free energy is F = U_MD − T S_vib, using the MD mean total internal energy and harmonic vibrational entropy. This combines classical MD energy with quantum harmonic entropy and is not an exact thermodynamic integration or conventional static-energy quasi-harmonic calculation. Vacancy comparisons distinguish per-site from per-occupied-atom normalization. MD pressure provides an independent observable for checking volume derivatives of the estimated free energy, although both routes use the same trajectories.
+
+### Execution and ETL
+
+Activate the existing Python environment with NumPy, SciPy and Phonopy installed. The following commands illustrate the workflow for an existing pristine experiment in the macOS checkout:
+
+```bash
+python -u etl_experiment_held.py experiment000179
+python -u etl_experiment_bvk.py experiment000179 --band --dos
+python -u etl_experiment_lammps.py experiment000179 --gzip
+```
+
+For antisite systems, use the virtual-crystal mass model:
+
+```bash
+python -u etl_experiment_bvk.py experiment000211 --mass-model virtual_crystal --band --dos
+```
+
+These are historical examples, not instructions to regenerate completed simulations. HELD requires access to the trajectory data; extract archived snapshots temporarily if the archive reader cannot process them directly. Preserve the verified archive and avoid concurrent ETL in the same simulation directory.
+
+| Output | Contents |
+|---|---|
+| `thermo.npz` | MD thermodynamic time series |
+| `held.npz` | Instantaneous force constants and reference/model metadata |
+| `bvk.npz` | Mean and ensemble vibrational properties, diagnostics, optional band and DOS data |
+| `trajectory.tar.gz` | Archived MD configurations |
+| `inventory_10_plexes.csv` | Campaign-wide completion inventory |
+
+### Scientific analysis and limitations
+
+The local `analysis_HELD/` workflow investigates pristine thermoelastic properties, reference configurations, vacancy local acoustic sum rules, Ti vacancy concentration dependence, vacancy migration and diffusion, effective migration activation energies and volumes, and vacancy–antisite conversion. The tracked subset of this directory is available in the repository; local generated results are not necessarily tracked.
+
+The Ti vacancy calculations motivate examination of the reaction V_Ti ⇌ V_Ni + Ni_Ti, including persistent vacancy–antisite configurations. Migration statistics depend on the persistence criterion, finite observation time and site-assignment ambiguity. They should not automatically be interpreted as elementary transition-state rates. Static reaction energies, binding energies and NEB barriers remain future work.
+
+The complementary antisite concentration series provides a separate test of structural disorder, force residuals, soft modes, ensemble entropy corrections and thermodynamic consistency. The systematic concentration analysis and quantitative applicability criteria for HELD remain in progress.
 
 ## Validation and performance (December 2026)
 
