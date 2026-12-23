@@ -111,7 +111,7 @@ def etl(simulation_path, input_filename='inputc', output_filename='log.lammps', 
 
 def require_completed(path, output_filename='log.lammps'):
     path = Path(path)
-    with open_log(path / 'output.txt') as stream:
+    with open_log(path / output_filename) as stream:
         lines = [line.strip() for line in stream if line.strip()]
     if not lines or not lines[-1].startswith('Total wall time:') or 'All done' not in lines:
         raise ValueError('Simulation has no final completion marker')
