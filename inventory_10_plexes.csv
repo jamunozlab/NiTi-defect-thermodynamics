@@ -1,0 +1,521 @@
+plex,simulation,temperature_K,lattice_parameter_A,MD,trajectory,archived,thermo,HELD,BvK,MPI_warning,raw_frames
+Pristine,simulation002036,400,2.94,True,True,True,True,True,True,False,0
+Pristine,simulation002037,400,2.95,True,True,True,True,True,True,False,0
+Pristine,simulation002038,400,2.96,True,True,True,True,True,True,False,0
+Pristine,simulation002039,400,2.97,True,True,True,True,True,True,False,0
+Pristine,simulation002040,400,2.98,True,True,True,True,True,True,False,0
+Pristine,simulation002041,400,2.99,True,True,True,True,True,True,False,0
+Pristine,simulation002042,400,3.0,True,True,True,True,True,True,False,0
+Pristine,simulation002043,400,3.01,True,True,True,True,True,True,False,0
+Pristine,simulation002044,400,3.02,True,True,True,True,True,True,False,0
+Pristine,simulation002045,400,3.03,True,True,True,True,True,True,False,0
+Pristine,simulation002046,400,3.04,True,True,True,True,True,True,False,0
+Pristine,simulation002047,400,3.05,True,True,True,True,True,True,False,0
+Pristine,simulation002048,400,3.06,True,True,True,True,True,True,False,0
+Pristine,simulation002049,300,2.94,True,True,True,True,True,True,False,0
+Pristine,simulation002050,300,2.95,True,True,True,True,True,True,False,0
+Pristine,simulation002051,300,2.96,True,True,True,True,True,True,False,0
+Pristine,simulation002052,300,2.97,True,True,True,True,True,True,False,0
+Pristine,simulation002053,300,2.98,True,True,True,True,True,True,False,0
+Pristine,simulation002054,300,2.99,True,True,True,True,True,True,False,0
+Pristine,simulation002055,300,3.0,True,True,True,True,True,True,False,0
+Pristine,simulation002056,300,3.01,True,True,True,True,True,True,False,0
+Pristine,simulation002057,300,3.02,True,True,True,True,True,True,False,0
+Pristine,simulation002058,300,3.03,True,True,True,True,True,True,False,0
+Pristine,simulation002059,300,3.04,True,True,True,True,True,True,False,0
+Pristine,simulation002060,300,3.05,True,True,True,True,True,True,False,0
+Pristine,simulation002061,300,3.06,True,True,True,True,True,True,False,0
+Pristine,simulation002062,500,2.94,True,True,True,True,True,True,False,0
+Pristine,simulation002063,500,2.95,True,True,True,True,True,True,False,0
+Pristine,simulation002064,500,2.96,True,True,True,True,True,True,False,0
+Pristine,simulation002065,500,2.97,True,True,True,True,True,True,False,0
+Pristine,simulation002066,500,2.98,True,True,True,True,True,True,False,0
+Pristine,simulation002067,500,2.99,True,True,True,True,True,True,False,0
+Pristine,simulation002068,500,3.0,True,True,True,True,True,True,False,0
+Pristine,simulation002069,500,3.01,True,True,True,True,True,True,False,0
+Pristine,simulation002070,500,3.02,True,True,True,True,True,True,False,0
+Pristine,simulation002071,500,3.03,True,True,True,True,True,True,False,0
+Pristine,simulation002072,500,3.04,True,True,True,True,True,True,False,0
+Pristine,simulation002073,500,3.05,True,True,True,True,True,True,False,0
+Pristine,simulation002074,500,3.06,True,True,True,True,True,True,False,0
+Pristine,simulation002075,600,2.94,True,True,True,True,True,True,False,0
+Pristine,simulation002076,600,2.95,True,True,True,True,True,True,False,0
+Pristine,simulation002077,600,2.96,True,True,True,True,True,True,False,0
+Pristine,simulation002078,600,2.97,True,True,True,True,True,True,False,0
+Pristine,simulation002079,600,2.98,True,True,True,True,True,True,False,0
+Pristine,simulation002080,600,2.99,True,True,True,True,True,True,False,0
+Pristine,simulation002081,600,3.0,True,True,True,True,True,True,False,0
+Pristine,simulation002082,600,3.01,True,True,True,True,True,True,False,0
+Pristine,simulation002083,600,3.02,True,True,True,True,True,True,False,0
+Pristine,simulation002084,600,3.03,True,True,True,True,True,True,False,0
+Pristine,simulation002085,600,3.04,True,True,True,True,True,True,False,0
+Pristine,simulation002086,600,3.05,True,True,True,True,True,True,False,0
+Pristine,simulation002087,600,3.06,True,True,True,True,True,True,False,0
+Ni antisites,simulation002088,300,2.94,True,True,True,True,True,True,False,0
+Ni antisites,simulation002089,300,2.95,True,True,True,True,True,True,False,0
+Ni antisites,simulation002090,300,2.96,True,True,True,True,True,True,False,0
+Ni antisites,simulation002091,300,2.97,True,True,True,True,True,True,False,0
+Ni antisites,simulation002092,300,2.98,True,True,True,True,True,True,False,0
+Ni antisites,simulation002093,300,2.99,True,True,True,True,True,True,False,0
+Ni antisites,simulation002094,300,3.0,True,True,True,True,True,True,False,0
+Ni antisites,simulation002095,300,3.01,True,True,True,True,True,True,False,0
+Ni antisites,simulation002096,300,3.02,True,True,True,True,True,True,False,0
+Ni antisites,simulation002097,300,3.03,True,True,True,True,True,True,False,0
+Ni antisites,simulation002098,300,3.04,True,True,True,True,True,True,False,0
+Ni antisites,simulation002099,300,3.05,True,True,True,True,True,True,False,0
+Ni antisites,simulation002100,300,3.06,True,True,True,True,True,True,False,0
+Ni antisites,simulation002101,400,2.94,True,True,True,True,True,True,False,0
+Ni antisites,simulation002102,400,2.95,True,True,True,True,True,True,False,0
+Ni antisites,simulation002103,400,2.96,True,True,True,True,True,True,False,0
+Ni antisites,simulation002104,400,2.97,True,True,True,True,True,True,False,0
+Ni antisites,simulation002105,400,2.98,True,True,True,True,True,True,False,0
+Ni antisites,simulation002106,400,2.99,True,True,True,True,True,True,False,0
+Ni antisites,simulation002107,400,3.0,True,True,True,True,True,True,False,0
+Ni antisites,simulation002108,400,3.01,True,True,True,True,True,True,False,0
+Ni antisites,simulation002109,400,3.02,True,True,True,True,True,True,False,0
+Ni antisites,simulation002110,400,3.03,True,True,True,True,True,True,False,0
+Ni antisites,simulation002111,400,3.04,True,True,True,True,True,True,False,0
+Ni antisites,simulation002112,400,3.05,True,True,True,True,True,True,False,0
+Ni antisites,simulation002113,400,3.06,True,True,True,True,True,True,False,0
+Ni antisites,simulation002114,500,2.94,True,True,True,True,True,True,False,0
+Ni antisites,simulation002115,500,2.95,True,True,True,True,True,True,False,0
+Ni antisites,simulation002116,500,2.96,True,True,True,True,True,True,False,0
+Ni antisites,simulation002117,500,2.97,True,True,True,True,True,True,False,0
+Ni antisites,simulation002118,500,2.98,True,True,True,True,True,True,False,0
+Ni antisites,simulation002119,500,2.99,True,True,True,True,True,True,False,0
+Ni antisites,simulation002120,500,3.0,True,True,True,True,True,True,False,0
+Ni antisites,simulation002121,500,3.01,True,True,True,True,True,True,False,0
+Ni antisites,simulation002122,500,3.02,True,True,True,True,True,True,False,0
+Ni antisites,simulation002123,500,3.03,True,True,True,True,True,True,False,0
+Ni antisites,simulation002124,500,3.04,True,True,True,True,True,True,False,0
+Ni antisites,simulation002125,500,3.05,True,True,True,True,True,True,False,0
+Ni antisites,simulation002126,500,3.06,True,True,True,True,True,True,False,0
+Ni antisites,simulation002127,600,2.94,True,True,True,True,True,True,False,0
+Ni antisites,simulation002128,600,2.95,True,True,True,True,True,True,False,0
+Ni antisites,simulation002129,600,2.96,True,True,True,True,True,True,False,0
+Ni antisites,simulation002130,600,2.97,True,True,True,True,True,True,False,0
+Ni antisites,simulation002131,600,2.98,True,True,True,True,True,True,False,0
+Ni antisites,simulation002132,600,2.99,True,True,True,True,True,True,False,0
+Ni antisites,simulation002133,600,3.0,True,True,True,True,True,True,False,0
+Ni antisites,simulation002134,600,3.01,True,True,True,True,True,True,False,0
+Ni antisites,simulation002135,600,3.02,True,True,True,True,True,True,False,0
+Ni antisites,simulation002136,600,3.03,True,True,True,True,True,True,False,0
+Ni antisites,simulation002137,600,3.04,True,True,True,True,True,True,False,0
+Ni antisites,simulation002138,600,3.05,True,True,True,True,True,True,False,0
+Ni antisites,simulation002139,600,3.06,True,True,True,True,True,True,False,0
+Ni vacancies 1%,simulation002140,300,2.94,True,True,True,True,True,True,False,0
+Ni vacancies 1%,simulation002141,300,2.95,True,True,True,True,True,True,False,0
+Ni vacancies 1%,simulation002142,300,2.96,True,True,True,True,True,True,False,0
+Ni vacancies 1%,simulation002143,300,2.97,True,True,True,True,True,True,False,0
+Ni vacancies 1%,simulation002144,300,2.98,True,True,True,True,True,True,False,0
+Ni vacancies 1%,simulation002145,300,2.99,True,True,True,True,True,True,False,0
+Ni vacancies 1%,simulation002146,300,3.0,True,True,True,True,True,True,False,0
+Ni vacancies 1%,simulation002147,300,3.01,True,True,True,True,True,True,False,0
+Ni vacancies 1%,simulation002148,300,3.02,True,True,True,True,True,True,False,0
+Ni vacancies 1%,simulation002149,300,3.03,True,True,True,True,True,True,False,0
+Ni vacancies 1%,simulation002150,300,3.04,True,True,True,True,True,True,False,0
+Ni vacancies 1%,simulation002151,300,3.05,True,True,True,True,True,True,False,0
+Ni vacancies 1%,simulation002152,300,3.06,True,True,True,True,True,True,False,0
+Ni vacancies 1%,simulation002153,400,2.94,True,True,True,True,True,True,False,0
+Ni vacancies 1%,simulation002154,400,2.95,True,True,True,True,True,True,False,0
+Ni vacancies 1%,simulation002155,400,2.96,True,True,True,True,True,True,False,0
+Ni vacancies 1%,simulation002156,400,2.97,True,True,True,True,True,True,False,0
+Ni vacancies 1%,simulation002157,400,2.98,True,True,True,True,True,True,False,0
+Ni vacancies 1%,simulation002158,400,2.99,True,True,True,True,True,True,False,0
+Ni vacancies 1%,simulation002159,400,3.0,True,True,True,True,True,True,False,0
+Ni vacancies 1%,simulation002160,400,3.01,True,True,True,True,True,True,False,0
+Ni vacancies 1%,simulation002161,400,3.02,True,True,True,True,True,True,False,0
+Ni vacancies 1%,simulation002162,400,3.03,True,True,True,True,True,True,False,0
+Ni vacancies 1%,simulation002163,400,3.04,True,True,True,True,True,True,False,0
+Ni vacancies 1%,simulation002164,400,3.05,True,True,True,True,True,True,False,0
+Ni vacancies 1%,simulation002165,400,3.06,True,True,True,True,True,True,False,0
+Ni vacancies 1%,simulation002166,500,2.94,True,True,True,True,True,True,False,0
+Ni vacancies 1%,simulation002167,500,2.95,True,True,True,True,True,True,False,0
+Ni vacancies 1%,simulation002168,500,2.96,True,True,True,True,True,True,False,0
+Ni vacancies 1%,simulation002169,500,2.97,True,True,True,True,True,True,False,0
+Ni vacancies 1%,simulation002170,500,2.98,True,True,True,True,True,True,False,0
+Ni vacancies 1%,simulation002171,500,2.99,True,True,True,True,True,True,False,0
+Ni vacancies 1%,simulation002172,500,3.0,True,True,True,True,True,True,False,0
+Ni vacancies 1%,simulation002173,500,3.01,True,True,True,True,True,True,False,0
+Ni vacancies 1%,simulation002174,500,3.02,True,True,True,True,True,True,False,0
+Ni vacancies 1%,simulation002175,500,3.03,True,True,True,True,True,True,False,0
+Ni vacancies 1%,simulation002176,500,3.04,True,True,True,True,True,True,False,0
+Ni vacancies 1%,simulation002177,500,3.05,True,True,True,True,True,True,False,0
+Ni vacancies 1%,simulation002178,500,3.06,True,True,True,True,True,True,False,0
+Ni vacancies 1%,simulation002179,600,2.94,True,True,True,True,True,True,False,0
+Ni vacancies 1%,simulation002180,600,2.95,True,True,True,True,True,True,False,0
+Ni vacancies 1%,simulation002181,600,2.96,True,True,True,True,True,True,False,0
+Ni vacancies 1%,simulation002182,600,2.97,True,True,True,True,True,True,False,0
+Ni vacancies 1%,simulation002183,600,2.98,True,True,True,True,True,True,False,0
+Ni vacancies 1%,simulation002184,600,2.99,True,True,True,True,True,True,False,0
+Ni vacancies 1%,simulation002185,600,3.0,True,True,True,True,True,True,False,0
+Ni vacancies 1%,simulation002186,600,3.01,True,True,True,True,True,True,False,0
+Ni vacancies 1%,simulation002187,600,3.02,True,True,True,True,True,True,False,0
+Ni vacancies 1%,simulation002188,600,3.03,True,True,True,True,True,True,False,0
+Ni vacancies 1%,simulation002189,600,3.04,True,True,True,True,True,True,False,0
+Ni vacancies 1%,simulation002190,600,3.05,True,True,True,True,True,True,False,0
+Ni vacancies 1%,simulation002191,600,3.06,True,True,True,True,True,True,False,0
+Ti vacancies 1%,simulation002192,300,2.94,True,True,True,True,True,True,False,0
+Ti vacancies 1%,simulation002193,300,2.95,True,True,True,True,True,True,False,0
+Ti vacancies 1%,simulation002194,300,2.96,True,True,True,True,True,True,False,0
+Ti vacancies 1%,simulation002195,300,2.97,True,True,True,True,True,True,False,0
+Ti vacancies 1%,simulation002196,300,2.98,True,True,True,True,True,True,False,0
+Ti vacancies 1%,simulation002197,300,2.99,True,True,True,True,True,True,False,0
+Ti vacancies 1%,simulation002198,300,3.0,True,True,True,True,True,True,False,0
+Ti vacancies 1%,simulation002199,300,3.01,True,True,True,True,True,True,False,0
+Ti vacancies 1%,simulation002200,300,3.02,True,True,True,True,True,True,False,0
+Ti vacancies 1%,simulation002201,300,3.03,True,True,True,True,True,True,False,0
+Ti vacancies 1%,simulation002202,300,3.04,True,True,True,True,True,True,False,0
+Ti vacancies 1%,simulation002203,300,3.05,True,True,True,True,True,True,False,0
+Ti vacancies 1%,simulation002204,300,3.06,True,True,True,True,True,True,False,0
+Ti vacancies 1%,simulation002205,400,2.94,True,True,True,True,True,True,False,0
+Ti vacancies 1%,simulation002206,400,2.95,True,True,True,True,True,True,False,0
+Ti vacancies 1%,simulation002207,400,2.96,True,True,True,True,True,True,False,0
+Ti vacancies 1%,simulation002208,400,2.97,True,True,True,True,True,True,False,0
+Ti vacancies 1%,simulation002209,400,2.98,True,True,True,True,True,True,False,0
+Ti vacancies 1%,simulation002210,400,2.99,True,True,True,True,True,True,False,0
+Ti vacancies 1%,simulation002211,400,3.0,True,True,True,True,True,True,False,0
+Ti vacancies 1%,simulation002212,400,3.01,True,True,True,True,True,True,False,0
+Ti vacancies 1%,simulation002213,400,3.02,True,True,True,True,True,True,False,0
+Ti vacancies 1%,simulation002214,400,3.03,True,True,True,True,True,True,False,0
+Ti vacancies 1%,simulation002215,400,3.04,True,True,True,True,True,True,False,0
+Ti vacancies 1%,simulation002216,400,3.05,True,True,True,True,True,True,False,0
+Ti vacancies 1%,simulation002217,400,3.06,True,True,True,True,True,True,False,0
+Ti vacancies 1%,simulation002218,500,2.94,True,True,True,True,True,True,False,0
+Ti vacancies 1%,simulation002219,500,2.95,True,True,True,True,True,True,False,0
+Ti vacancies 1%,simulation002220,500,2.96,True,True,True,True,True,True,False,0
+Ti vacancies 1%,simulation002221,500,2.97,True,True,True,True,True,True,False,0
+Ti vacancies 1%,simulation002222,500,2.98,True,True,True,True,True,True,False,0
+Ti vacancies 1%,simulation002223,500,2.99,True,True,True,True,True,True,False,0
+Ti vacancies 1%,simulation002224,500,3.0,True,True,True,True,True,True,False,0
+Ti vacancies 1%,simulation002225,500,3.01,True,True,True,True,True,True,False,0
+Ti vacancies 1%,simulation002226,500,3.02,True,True,True,True,True,True,False,0
+Ti vacancies 1%,simulation002227,500,3.03,True,True,True,True,True,True,False,0
+Ti vacancies 1%,simulation002228,500,3.04,True,True,True,True,True,True,False,0
+Ti vacancies 1%,simulation002229,500,3.05,True,True,True,True,True,True,False,0
+Ti vacancies 1%,simulation002230,500,3.06,True,True,True,True,True,True,False,0
+Ti vacancies 1%,simulation002231,600,2.94,True,True,True,True,True,True,False,0
+Ti vacancies 1%,simulation002232,600,2.95,True,True,True,True,True,True,False,0
+Ti vacancies 1%,simulation002233,600,2.96,True,True,True,True,True,True,False,0
+Ti vacancies 1%,simulation002234,600,2.97,True,True,True,True,True,True,False,0
+Ti vacancies 1%,simulation002235,600,2.98,True,True,True,True,True,True,False,0
+Ti vacancies 1%,simulation002236,600,2.99,True,True,True,True,True,True,False,0
+Ti vacancies 1%,simulation002237,600,3.0,True,True,True,True,True,True,False,0
+Ti vacancies 1%,simulation002238,600,3.01,True,True,True,True,True,True,False,0
+Ti vacancies 1%,simulation002239,600,3.02,True,True,True,True,True,True,False,0
+Ti vacancies 1%,simulation002240,600,3.03,True,True,True,True,True,True,False,0
+Ti vacancies 1%,simulation002241,600,3.04,True,True,True,True,True,True,False,0
+Ti vacancies 1%,simulation002242,600,3.05,True,True,True,True,True,True,False,0
+Ti vacancies 1%,simulation002243,600,3.06,True,True,True,True,True,True,False,0
+Antisite pairs 1%,simulation002244,300,2.94,True,True,True,True,True,True,False,0
+Antisite pairs 1%,simulation002245,300,2.95,True,True,True,True,True,True,False,0
+Antisite pairs 1%,simulation002246,300,2.96,True,True,True,True,True,True,False,0
+Antisite pairs 1%,simulation002247,300,2.97,True,True,True,True,True,True,False,0
+Antisite pairs 1%,simulation002248,300,2.98,True,True,True,True,True,True,False,0
+Antisite pairs 1%,simulation002249,300,2.99,True,True,True,True,True,True,False,0
+Antisite pairs 1%,simulation002250,300,3.0,True,True,True,True,True,True,False,0
+Antisite pairs 1%,simulation002251,300,3.01,True,True,True,True,True,True,False,0
+Antisite pairs 1%,simulation002252,300,3.02,True,True,True,True,True,True,False,0
+Antisite pairs 1%,simulation002253,300,3.03,True,True,True,True,True,True,False,0
+Antisite pairs 1%,simulation002254,300,3.04,True,True,True,True,True,True,False,0
+Antisite pairs 1%,simulation002255,300,3.05,True,True,True,True,True,True,False,0
+Antisite pairs 1%,simulation002256,300,3.06,True,True,True,True,True,True,False,0
+Antisite pairs 1%,simulation002257,400,2.94,True,True,True,True,True,True,False,0
+Antisite pairs 1%,simulation002258,400,2.95,True,True,True,True,True,True,False,0
+Antisite pairs 1%,simulation002259,400,2.96,True,True,True,True,True,True,False,0
+Antisite pairs 1%,simulation002260,400,2.97,True,True,True,True,True,True,False,0
+Antisite pairs 1%,simulation002261,400,2.98,True,True,True,True,True,True,False,0
+Antisite pairs 1%,simulation002262,400,2.99,True,True,True,True,True,True,False,0
+Antisite pairs 1%,simulation002263,400,3.0,True,True,True,True,True,True,False,0
+Antisite pairs 1%,simulation002264,400,3.01,True,True,True,True,True,True,False,0
+Antisite pairs 1%,simulation002265,400,3.02,True,True,True,True,True,True,False,0
+Antisite pairs 1%,simulation002266,400,3.03,True,True,True,True,True,True,False,0
+Antisite pairs 1%,simulation002267,400,3.04,True,True,True,True,True,True,False,0
+Antisite pairs 1%,simulation002268,400,3.05,True,True,True,True,True,True,False,0
+Antisite pairs 1%,simulation002269,400,3.06,True,True,True,True,True,True,False,0
+Antisite pairs 1%,simulation002270,500,2.94,True,True,True,True,True,True,False,0
+Antisite pairs 1%,simulation002271,500,2.95,True,True,True,True,True,True,False,0
+Antisite pairs 1%,simulation002272,500,2.96,True,True,True,True,True,True,True,0
+Antisite pairs 1%,simulation002273,500,2.97,True,True,True,True,True,True,True,0
+Antisite pairs 1%,simulation002274,500,2.98,True,True,True,True,True,True,True,0
+Antisite pairs 1%,simulation002275,500,2.99,True,True,True,True,True,True,True,0
+Antisite pairs 1%,simulation002276,500,3.0,True,True,True,True,True,True,True,0
+Antisite pairs 1%,simulation002277,500,3.01,True,True,True,True,True,True,True,0
+Antisite pairs 1%,simulation002278,500,3.02,True,True,True,True,True,True,True,0
+Antisite pairs 1%,simulation002279,500,3.03,True,True,True,True,True,True,False,0
+Antisite pairs 1%,simulation002280,500,3.04,True,True,True,True,True,True,False,0
+Antisite pairs 1%,simulation002281,500,3.05,True,True,True,True,True,True,False,0
+Antisite pairs 1%,simulation002282,500,3.06,True,True,True,True,True,True,False,0
+Antisite pairs 1%,simulation002283,600,2.94,True,True,True,True,True,True,True,0
+Antisite pairs 1%,simulation002284,600,2.95,True,True,True,True,True,True,True,0
+Antisite pairs 1%,simulation002285,600,2.96,True,True,True,True,True,True,True,0
+Antisite pairs 1%,simulation002286,600,2.97,True,True,True,True,True,True,True,0
+Antisite pairs 1%,simulation002287,600,2.98,True,True,True,True,True,True,True,0
+Antisite pairs 1%,simulation002288,600,2.99,True,True,True,True,True,True,True,0
+Antisite pairs 1%,simulation002289,600,3.0,True,True,True,True,True,True,True,0
+Antisite pairs 1%,simulation002290,600,3.01,True,True,True,True,True,True,False,0
+Antisite pairs 1%,simulation002291,600,3.02,True,True,True,True,True,True,False,0
+Antisite pairs 1%,simulation002292,600,3.03,True,True,True,True,True,True,False,0
+Antisite pairs 1%,simulation002293,600,3.04,True,True,True,True,True,True,False,0
+Antisite pairs 1%,simulation002294,600,3.05,True,True,True,True,True,True,False,0
+Antisite pairs 1%,simulation002295,600,3.06,True,True,True,True,True,True,False,0
+Ti antisites,simulation002296,300,2.94,True,True,True,True,True,True,False,0
+Ti antisites,simulation002297,300,2.95,True,True,True,True,True,True,False,0
+Ti antisites,simulation002298,300,2.96,True,True,True,True,True,True,False,0
+Ti antisites,simulation002299,300,2.97,True,True,True,True,True,True,False,0
+Ti antisites,simulation002300,300,2.98,True,True,True,True,True,True,False,0
+Ti antisites,simulation002301,300,2.99,True,True,True,True,True,True,False,0
+Ti antisites,simulation002302,300,3.0,True,True,True,True,True,True,False,0
+Ti antisites,simulation002303,300,3.01,True,True,True,True,True,True,False,0
+Ti antisites,simulation002304,300,3.02,True,True,True,True,True,True,False,0
+Ti antisites,simulation002305,300,3.03,True,True,True,True,True,True,False,0
+Ti antisites,simulation002306,300,3.04,True,True,True,True,True,True,False,0
+Ti antisites,simulation002307,300,3.05,True,True,True,True,True,True,False,0
+Ti antisites,simulation002308,300,3.06,True,True,True,True,True,True,False,0
+Ti antisites,simulation002309,400,2.94,True,True,True,True,True,True,False,0
+Ti antisites,simulation002310,400,2.95,True,True,True,True,True,True,False,0
+Ti antisites,simulation002311,400,2.96,True,True,True,True,True,True,False,0
+Ti antisites,simulation002312,400,2.97,True,True,True,True,True,True,False,0
+Ti antisites,simulation002313,400,2.98,True,True,True,True,True,True,False,0
+Ti antisites,simulation002314,400,2.99,True,True,True,True,True,True,False,0
+Ti antisites,simulation002315,400,3.0,True,True,True,True,True,True,False,0
+Ti antisites,simulation002316,400,3.01,True,True,True,True,True,True,False,0
+Ti antisites,simulation002317,400,3.02,True,True,True,True,True,True,False,0
+Ti antisites,simulation002318,400,3.03,True,True,True,True,True,True,False,0
+Ti antisites,simulation002319,400,3.04,True,True,True,True,True,True,False,0
+Ti antisites,simulation002320,400,3.05,True,True,True,True,True,True,False,0
+Ti antisites,simulation002321,400,3.06,True,True,True,True,True,True,False,0
+Ti antisites,simulation002322,500,2.94,True,True,True,True,True,True,False,0
+Ti antisites,simulation002323,500,2.95,True,True,True,True,True,True,False,0
+Ti antisites,simulation002324,500,2.96,True,True,True,True,True,True,True,0
+Ti antisites,simulation002325,500,2.97,True,True,True,True,True,True,True,0
+Ti antisites,simulation002326,500,2.98,True,True,True,True,True,True,True,0
+Ti antisites,simulation002327,500,2.99,True,True,True,True,True,True,True,0
+Ti antisites,simulation002328,500,3.0,True,True,True,True,True,True,True,0
+Ti antisites,simulation002329,500,3.01,True,True,True,True,True,True,True,0
+Ti antisites,simulation002330,500,3.02,True,True,True,True,True,True,True,0
+Ti antisites,simulation002331,500,3.03,True,True,True,True,True,True,False,0
+Ti antisites,simulation002332,500,3.04,True,True,True,True,True,True,False,0
+Ti antisites,simulation002333,500,3.05,True,True,True,True,True,True,False,0
+Ti antisites,simulation002334,500,3.06,True,True,True,True,True,True,False,0
+Ti antisites,simulation002335,600,2.94,True,True,True,True,True,True,False,0
+Ti antisites,simulation002336,600,2.95,True,True,True,True,True,True,False,0
+Ti antisites,simulation002337,600,2.96,True,True,True,True,True,True,False,0
+Ti antisites,simulation002338,600,2.97,True,True,True,True,True,True,False,0
+Ti antisites,simulation002339,600,2.98,True,True,True,True,True,True,False,0
+Ti antisites,simulation002340,600,2.99,True,True,True,True,True,True,False,0
+Ti antisites,simulation002341,600,3.0,True,True,True,True,True,True,False,0
+Ti antisites,simulation002342,600,3.01,True,True,True,True,True,True,False,0
+Ti antisites,simulation002343,600,3.02,True,True,True,True,True,True,False,0
+Ti antisites,simulation002344,600,3.03,True,True,True,True,True,True,False,0
+Ti antisites,simulation002345,600,3.04,True,True,True,True,True,True,False,0
+Ti antisites,simulation002346,600,3.05,True,True,True,True,True,True,False,0
+Ti antisites,simulation002347,600,3.06,True,True,True,True,True,True,False,0
+Ti vacancies 0.5%,simulation002348,300,2.94,True,True,True,True,True,True,False,0
+Ti vacancies 0.5%,simulation002349,300,2.95,True,True,True,True,True,True,False,0
+Ti vacancies 0.5%,simulation002350,300,2.96,True,True,True,True,True,True,False,0
+Ti vacancies 0.5%,simulation002351,300,2.97,True,True,True,True,True,True,False,0
+Ti vacancies 0.5%,simulation002352,300,2.98,True,True,True,True,True,True,False,0
+Ti vacancies 0.5%,simulation002353,300,2.99,True,True,True,True,True,True,False,0
+Ti vacancies 0.5%,simulation002354,300,3.0,True,True,True,True,True,True,False,0
+Ti vacancies 0.5%,simulation002355,300,3.01,True,True,True,True,True,True,False,0
+Ti vacancies 0.5%,simulation002356,300,3.02,True,True,True,True,True,True,False,0
+Ti vacancies 0.5%,simulation002357,300,3.03,True,True,True,True,True,True,False,0
+Ti vacancies 0.5%,simulation002358,300,3.04,True,True,True,True,True,True,False,0
+Ti vacancies 0.5%,simulation002359,300,3.05,True,True,True,True,True,True,False,0
+Ti vacancies 0.5%,simulation002360,300,3.06,True,True,True,True,True,True,False,0
+Ti vacancies 0.5%,simulation002361,400,2.94,True,True,True,True,True,True,False,0
+Ti vacancies 0.5%,simulation002362,400,2.95,True,True,True,True,True,True,False,0
+Ti vacancies 0.5%,simulation002363,400,2.96,True,True,True,True,True,True,False,0
+Ti vacancies 0.5%,simulation002364,400,2.97,True,True,True,True,True,True,False,0
+Ti vacancies 0.5%,simulation002365,400,2.98,True,True,True,True,True,True,False,0
+Ti vacancies 0.5%,simulation002366,400,2.99,True,True,True,True,True,True,False,0
+Ti vacancies 0.5%,simulation002367,400,3.0,True,True,True,True,True,True,False,0
+Ti vacancies 0.5%,simulation002368,400,3.01,True,True,True,True,True,True,False,0
+Ti vacancies 0.5%,simulation002369,400,3.02,True,True,True,True,True,True,False,0
+Ti vacancies 0.5%,simulation002370,400,3.03,True,True,True,True,True,True,False,0
+Ti vacancies 0.5%,simulation002371,400,3.04,True,True,True,True,True,True,False,0
+Ti vacancies 0.5%,simulation002372,400,3.05,True,True,True,True,True,True,False,0
+Ti vacancies 0.5%,simulation002373,400,3.06,True,True,True,True,True,True,False,0
+Ti vacancies 0.5%,simulation002374,500,2.94,True,True,True,True,True,True,False,0
+Ti vacancies 0.5%,simulation002375,500,2.95,True,True,True,True,True,True,False,0
+Ti vacancies 0.5%,simulation002376,500,2.96,True,True,True,True,True,True,False,0
+Ti vacancies 0.5%,simulation002377,500,2.97,True,True,True,True,True,True,False,0
+Ti vacancies 0.5%,simulation002378,500,2.98,True,True,True,True,True,True,False,0
+Ti vacancies 0.5%,simulation002379,500,2.99,True,True,True,True,True,True,False,0
+Ti vacancies 0.5%,simulation002380,500,3.0,True,True,True,True,True,True,False,0
+Ti vacancies 0.5%,simulation002381,500,3.01,True,True,True,True,True,True,False,0
+Ti vacancies 0.5%,simulation002382,500,3.02,True,True,True,True,True,True,False,0
+Ti vacancies 0.5%,simulation002383,500,3.03,True,True,True,True,True,True,False,0
+Ti vacancies 0.5%,simulation002384,500,3.04,True,True,True,True,True,True,False,0
+Ti vacancies 0.5%,simulation002385,500,3.05,True,True,True,True,True,True,False,0
+Ti vacancies 0.5%,simulation002386,500,3.06,True,True,True,True,True,True,False,0
+Ti vacancies 0.5%,simulation002387,600,2.94,True,True,True,True,True,True,False,0
+Ti vacancies 0.5%,simulation002388,600,2.95,True,True,True,True,True,True,False,0
+Ti vacancies 0.5%,simulation002389,600,2.96,True,True,True,True,True,True,False,0
+Ti vacancies 0.5%,simulation002390,600,2.97,True,True,True,True,True,True,False,0
+Ti vacancies 0.5%,simulation002391,600,2.98,True,True,True,True,True,True,False,0
+Ti vacancies 0.5%,simulation002392,600,2.99,True,True,True,True,True,True,False,0
+Ti vacancies 0.5%,simulation002393,600,3.0,True,True,True,True,True,True,False,0
+Ti vacancies 0.5%,simulation002394,600,3.01,True,True,True,True,True,True,False,0
+Ti vacancies 0.5%,simulation002395,600,3.02,True,True,True,True,True,True,False,0
+Ti vacancies 0.5%,simulation002396,600,3.03,True,True,True,True,True,True,False,0
+Ti vacancies 0.5%,simulation002397,600,3.04,True,True,True,True,True,True,False,0
+Ti vacancies 0.5%,simulation002398,600,3.05,True,True,True,True,True,True,False,0
+Ti vacancies 0.5%,simulation002399,600,3.06,True,True,True,True,True,True,False,0
+Ti vacancies 0.1%,simulation002400,300,2.94,True,True,True,True,True,True,False,0
+Ti vacancies 0.1%,simulation002401,300,2.95,True,True,True,True,True,True,False,0
+Ti vacancies 0.1%,simulation002402,300,2.96,True,True,True,True,True,True,False,0
+Ti vacancies 0.1%,simulation002403,300,2.97,True,True,True,True,True,True,False,0
+Ti vacancies 0.1%,simulation002404,300,2.98,True,True,True,True,True,True,False,0
+Ti vacancies 0.1%,simulation002405,300,2.99,True,True,True,True,True,True,False,0
+Ti vacancies 0.1%,simulation002406,300,3.0,True,True,True,True,True,True,False,0
+Ti vacancies 0.1%,simulation002407,300,3.01,True,True,True,True,True,True,False,0
+Ti vacancies 0.1%,simulation002408,300,3.02,True,True,True,True,True,True,False,0
+Ti vacancies 0.1%,simulation002409,300,3.03,True,True,True,True,True,True,False,0
+Ti vacancies 0.1%,simulation002410,300,3.04,True,True,True,True,True,True,False,0
+Ti vacancies 0.1%,simulation002411,300,3.05,True,True,True,True,True,True,False,0
+Ti vacancies 0.1%,simulation002412,300,3.06,True,True,True,True,True,True,False,0
+Ti vacancies 0.1%,simulation002413,400,2.94,True,True,True,True,True,True,False,0
+Ti vacancies 0.1%,simulation002414,400,2.95,True,True,True,True,True,True,False,0
+Ti vacancies 0.1%,simulation002415,400,2.96,True,True,True,True,True,True,False,0
+Ti vacancies 0.1%,simulation002416,400,2.97,True,True,True,True,True,True,False,0
+Ti vacancies 0.1%,simulation002417,400,2.98,True,True,True,True,True,True,False,0
+Ti vacancies 0.1%,simulation002418,400,2.99,True,True,True,True,True,True,False,0
+Ti vacancies 0.1%,simulation002419,400,3.0,True,True,True,True,True,True,False,0
+Ti vacancies 0.1%,simulation002420,400,3.01,True,True,True,True,True,True,False,0
+Ti vacancies 0.1%,simulation002421,400,3.02,True,True,True,True,True,True,False,0
+Ti vacancies 0.1%,simulation002422,400,3.03,True,True,True,True,True,True,False,0
+Ti vacancies 0.1%,simulation002423,400,3.04,True,True,True,True,True,True,False,0
+Ti vacancies 0.1%,simulation002424,400,3.05,True,True,True,True,True,True,False,0
+Ti vacancies 0.1%,simulation002425,400,3.06,True,True,True,True,True,True,False,0
+Ti vacancies 0.1%,simulation002426,500,2.94,True,True,True,True,True,True,False,0
+Ti vacancies 0.1%,simulation002427,500,2.95,True,True,True,True,True,True,False,0
+Ti vacancies 0.1%,simulation002428,500,2.96,True,True,True,True,True,True,False,0
+Ti vacancies 0.1%,simulation002429,500,2.97,True,True,True,True,True,True,False,0
+Ti vacancies 0.1%,simulation002430,500,2.98,True,True,True,True,True,True,False,0
+Ti vacancies 0.1%,simulation002431,500,2.99,True,True,True,True,True,True,False,0
+Ti vacancies 0.1%,simulation002432,500,3.0,True,True,True,True,True,True,False,0
+Ti vacancies 0.1%,simulation002433,500,3.01,True,True,True,True,True,True,False,0
+Ti vacancies 0.1%,simulation002434,500,3.02,True,True,True,True,True,True,False,0
+Ti vacancies 0.1%,simulation002435,500,3.03,True,True,True,True,True,True,False,0
+Ti vacancies 0.1%,simulation002436,500,3.04,True,True,True,True,True,True,False,0
+Ti vacancies 0.1%,simulation002437,500,3.05,True,True,True,True,True,True,False,0
+Ti vacancies 0.1%,simulation002438,500,3.06,True,True,True,True,True,True,False,0
+Ti vacancies 0.1%,simulation002439,600,2.94,True,True,True,True,True,True,False,0
+Ti vacancies 0.1%,simulation002440,600,2.95,True,True,True,True,True,True,False,0
+Ti vacancies 0.1%,simulation002441,600,2.96,True,True,True,True,True,True,False,0
+Ti vacancies 0.1%,simulation002442,600,2.97,True,True,True,True,True,True,False,0
+Ti vacancies 0.1%,simulation002443,600,2.98,True,True,True,True,True,True,False,0
+Ti vacancies 0.1%,simulation002444,600,2.99,True,True,True,True,True,True,False,0
+Ti vacancies 0.1%,simulation002445,600,3.0,True,True,True,True,True,True,False,0
+Ti vacancies 0.1%,simulation002446,600,3.01,True,True,True,True,True,True,False,0
+Ti vacancies 0.1%,simulation002447,600,3.02,True,True,True,True,True,True,False,0
+Ti vacancies 0.1%,simulation002448,600,3.03,True,True,True,True,True,True,False,0
+Ti vacancies 0.1%,simulation002449,600,3.04,True,True,True,True,True,True,False,0
+Ti vacancies 0.1%,simulation002450,600,3.05,True,True,True,True,True,True,False,0
+Ti vacancies 0.1%,simulation002451,600,3.06,True,True,True,True,True,True,False,0
+Antisite pairs 2%,simulation002452,300,2.94,True,True,True,True,True,True,False,0
+Antisite pairs 2%,simulation002453,300,2.95,True,True,True,True,True,True,False,0
+Antisite pairs 2%,simulation002454,300,2.96,True,True,True,True,True,True,False,0
+Antisite pairs 2%,simulation002455,300,2.97,True,True,True,True,True,True,False,0
+Antisite pairs 2%,simulation002456,300,2.98,True,True,True,True,True,True,False,0
+Antisite pairs 2%,simulation002457,300,2.99,True,True,True,True,True,True,False,0
+Antisite pairs 2%,simulation002458,300,3.0,True,True,True,True,True,True,False,0
+Antisite pairs 2%,simulation002459,300,3.01,True,True,True,True,True,True,False,0
+Antisite pairs 2%,simulation002460,300,3.02,True,True,True,True,True,True,False,0
+Antisite pairs 2%,simulation002461,300,3.03,True,True,True,True,True,True,False,0
+Antisite pairs 2%,simulation002462,300,3.04,True,True,True,True,True,True,False,0
+Antisite pairs 2%,simulation002463,300,3.05,True,True,True,True,True,True,False,0
+Antisite pairs 2%,simulation002464,300,3.06,True,True,True,True,True,True,False,0
+Antisite pairs 2%,simulation002465,400,2.94,True,True,True,True,True,True,False,0
+Antisite pairs 2%,simulation002466,400,2.95,True,True,True,True,True,True,False,0
+Antisite pairs 2%,simulation002467,400,2.96,True,True,True,True,True,True,False,0
+Antisite pairs 2%,simulation002468,400,2.97,True,True,True,True,True,True,False,0
+Antisite pairs 2%,simulation002469,400,2.98,True,True,True,True,True,True,False,0
+Antisite pairs 2%,simulation002470,400,2.99,True,True,True,True,True,True,False,0
+Antisite pairs 2%,simulation002471,400,3.0,True,True,True,True,True,True,False,0
+Antisite pairs 2%,simulation002472,400,3.01,True,True,True,True,True,True,False,0
+Antisite pairs 2%,simulation002473,400,3.02,True,True,True,True,True,True,False,0
+Antisite pairs 2%,simulation002474,400,3.03,True,True,True,True,True,True,False,0
+Antisite pairs 2%,simulation002475,400,3.04,True,True,True,True,True,True,False,0
+Antisite pairs 2%,simulation002476,400,3.05,True,True,True,True,True,True,False,0
+Antisite pairs 2%,simulation002477,400,3.06,True,True,True,True,True,True,False,0
+Antisite pairs 2%,simulation002478,500,2.94,True,True,True,True,True,True,False,0
+Antisite pairs 2%,simulation002479,500,2.95,True,True,True,True,True,True,False,0
+Antisite pairs 2%,simulation002480,500,2.96,True,True,True,True,True,True,True,0
+Antisite pairs 2%,simulation002481,500,2.97,True,True,True,True,True,True,True,0
+Antisite pairs 2%,simulation002482,500,2.98,True,True,True,True,True,True,True,0
+Antisite pairs 2%,simulation002483,500,2.99,True,True,True,True,True,True,True,0
+Antisite pairs 2%,simulation002484,500,3.0,True,True,True,True,True,True,True,0
+Antisite pairs 2%,simulation002485,500,3.01,True,True,True,True,True,True,True,0
+Antisite pairs 2%,simulation002486,500,3.02,True,True,True,True,True,True,True,0
+Antisite pairs 2%,simulation002487,500,3.03,True,True,True,True,True,True,True,0
+Antisite pairs 2%,simulation002488,500,3.04,True,True,True,True,True,True,True,0
+Antisite pairs 2%,simulation002489,500,3.05,True,True,True,True,True,True,True,0
+Antisite pairs 2%,simulation002490,500,3.06,True,True,True,True,True,True,True,0
+Antisite pairs 2%,simulation002491,600,2.94,True,True,True,True,True,True,True,0
+Antisite pairs 2%,simulation002492,600,2.95,True,True,True,True,True,True,True,0
+Antisite pairs 2%,simulation002493,600,2.96,True,True,True,True,True,True,True,0
+Antisite pairs 2%,simulation002494,600,2.97,True,True,True,True,True,True,False,0
+Antisite pairs 2%,simulation002495,600,2.98,True,True,True,True,True,True,False,0
+Antisite pairs 2%,simulation002496,600,2.99,True,True,True,True,True,True,False,0
+Antisite pairs 2%,simulation002497,600,3.0,True,True,True,True,True,True,False,0
+Antisite pairs 2%,simulation002498,600,3.01,True,True,True,True,True,True,False,0
+Antisite pairs 2%,simulation002499,600,3.02,True,True,True,True,True,True,False,0
+Antisite pairs 2%,simulation002500,600,3.03,True,True,True,True,True,True,False,0
+Antisite pairs 2%,simulation002501,600,3.04,True,True,True,True,True,True,False,0
+Antisite pairs 2%,simulation002502,600,3.05,True,True,True,True,True,True,False,0
+Antisite pairs 2%,simulation002503,600,3.06,True,True,True,True,True,True,False,0
+Antisite pairs 3%,simulation002504,300,2.94,True,True,True,True,True,True,False,0
+Antisite pairs 3%,simulation002505,300,2.95,True,True,True,True,True,True,False,0
+Antisite pairs 3%,simulation002506,300,2.96,True,True,True,True,True,True,False,0
+Antisite pairs 3%,simulation002507,300,2.97,True,True,True,True,True,True,False,0
+Antisite pairs 3%,simulation002508,300,2.98,True,True,True,True,True,True,False,0
+Antisite pairs 3%,simulation002509,300,2.99,True,True,True,True,True,True,False,0
+Antisite pairs 3%,simulation002510,300,3.0,True,True,True,True,True,True,False,0
+Antisite pairs 3%,simulation002511,300,3.01,True,True,True,True,True,True,False,0
+Antisite pairs 3%,simulation002512,300,3.02,True,True,True,True,True,True,False,0
+Antisite pairs 3%,simulation002513,300,3.03,True,True,True,True,True,True,False,0
+Antisite pairs 3%,simulation002514,300,3.04,True,True,True,True,True,True,False,0
+Antisite pairs 3%,simulation002515,300,3.05,True,True,True,True,True,True,False,0
+Antisite pairs 3%,simulation002516,300,3.06,True,True,True,True,True,True,False,0
+Antisite pairs 3%,simulation002517,400,2.94,True,True,True,True,True,True,False,0
+Antisite pairs 3%,simulation002518,400,2.95,True,True,True,True,True,True,False,0
+Antisite pairs 3%,simulation002519,400,2.96,True,True,True,True,True,True,False,0
+Antisite pairs 3%,simulation002520,400,2.97,True,True,True,True,True,True,False,0
+Antisite pairs 3%,simulation002521,400,2.98,True,True,True,True,True,True,False,0
+Antisite pairs 3%,simulation002522,400,2.99,True,True,True,True,True,True,False,0
+Antisite pairs 3%,simulation002523,400,3.0,True,True,True,True,True,True,False,0
+Antisite pairs 3%,simulation002524,400,3.01,True,True,True,True,True,True,False,0
+Antisite pairs 3%,simulation002525,400,3.02,True,True,True,True,True,True,True,0
+Antisite pairs 3%,simulation002526,400,3.03,True,True,True,True,True,True,True,0
+Antisite pairs 3%,simulation002527,400,3.04,True,True,True,True,True,True,True,0
+Antisite pairs 3%,simulation002528,400,3.05,True,True,True,True,True,True,True,0
+Antisite pairs 3%,simulation002529,400,3.06,True,True,True,True,True,True,True,0
+Antisite pairs 3%,simulation002530,500,2.94,True,True,True,True,True,True,True,0
+Antisite pairs 3%,simulation002531,500,2.95,True,True,True,True,True,True,False,0
+Antisite pairs 3%,simulation002532,500,2.96,True,True,True,True,True,True,True,0
+Antisite pairs 3%,simulation002533,500,2.97,True,True,True,True,True,True,True,0
+Antisite pairs 3%,simulation002534,500,2.98,True,True,True,True,True,True,True,0
+Antisite pairs 3%,simulation002535,500,2.99,True,True,True,True,True,True,True,0
+Antisite pairs 3%,simulation002536,500,3.0,True,True,True,True,True,True,True,0
+Antisite pairs 3%,simulation002537,500,3.01,True,True,True,True,True,True,True,0
+Antisite pairs 3%,simulation002538,500,3.02,True,True,True,True,True,True,False,0
+Antisite pairs 3%,simulation002539,500,3.03,True,True,True,True,True,True,False,0
+Antisite pairs 3%,simulation002540,500,3.04,True,True,True,True,True,True,False,0
+Antisite pairs 3%,simulation002541,500,3.05,True,True,True,True,True,True,False,0
+Antisite pairs 3%,simulation002542,500,3.06,True,True,True,True,True,True,False,0
+Antisite pairs 3%,simulation002543,600,2.94,True,True,True,True,True,True,False,0
+Antisite pairs 3%,simulation002544,600,2.95,True,True,True,True,True,True,False,0
+Antisite pairs 3%,simulation002545,600,2.96,True,True,True,True,True,True,False,0
+Antisite pairs 3%,simulation002546,600,2.97,True,True,True,True,True,True,False,0
+Antisite pairs 3%,simulation002547,600,2.98,True,True,True,True,True,True,False,0
+Antisite pairs 3%,simulation002548,600,2.99,True,True,True,True,True,True,False,0
+Antisite pairs 3%,simulation002549,600,3.0,True,True,True,True,True,True,False,0
+Antisite pairs 3%,simulation002550,600,3.01,True,True,True,True,True,True,False,0
+Antisite pairs 3%,simulation002551,600,3.02,True,True,True,True,True,True,False,0
+Antisite pairs 3%,simulation002552,600,3.03,True,True,True,True,True,True,False,0
+Antisite pairs 3%,simulation002553,600,3.04,True,True,True,True,True,True,False,0
+Antisite pairs 3%,simulation002554,600,3.05,True,True,True,True,True,True,False,0
+Antisite pairs 3%,simulation002555,600,3.06,True,True,True,True,True,True,False,0
